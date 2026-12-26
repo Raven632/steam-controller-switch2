@@ -12,14 +12,14 @@
 :root {
   --page: #f6f6f7; --card: #fff; --raised: #f1f1f3; --line: #17171814; --edge: #17171829;
   --text: #171718; --second: #525256; --muted: #707076; --fill: #171718; --on-fill: #fff; --bad: #b3261e;
-  --left: #1a8fc4; --right: #e0503a; --off: #b9b9be; --wait: #b9770e;
+  --on: #1a8fc4; --left: #1a8fc4; --right: #e0503a; --off: #b9b9be; --wait: #b9770e;
   --shadow: 0 1px 2px #0000000d; --ease: cubic-bezier(.22, 1, .36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #141415; --card: #19191b; --raised: #232325; --line: #ededed14; --edge: #ededed29;
     --text: #ededed; --second: #a9a9ae; --muted: #8b8b91; --fill: #ededed; --on-fill: #171718; --bad: #f28b82;
-    --left: #4cb9ea; --right: #ff7b64; --off: #55555b; --wait: #e5a33d; --shadow: none;
+    --on: #4cb9ea; --left: #4cb9ea; --right: #ff7b64; --off: #55555b; --wait: #e5a33d; --shadow: none;
   }
 }
 * { box-sizing: border-box; }
@@ -36,7 +36,7 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 .status { display: flex; gap: 8px; margin-top: 8px; color: var(--second); }
 .led { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--off); flex: none; transition: background-color .16s var(--ease); }
 [data-state=waiting] .led { background: var(--wait); }
-[data-state=on] .led { background: var(--left); }
+[data-state=on] .led { background: var(--on); }
 
 section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
 button, select { font: inherit; color: inherit; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); transition: background-color .14s var(--ease), border-color .14s var(--ease), transform .14s var(--ease); }
@@ -53,10 +53,11 @@ select { width: 100%; padding: 0 8px; }
 
 /* The controller with its settings around it. The lines end where the lists are */
 .hero { display: grid; column-gap: 24px; }
-[data-state=on] .hero { grid-template: "words words words" auto "left pad right" auto / 1fr 480px 1fr; row-gap: 8px; }
+[data-state=on] .hero { grid-template: "words pad ." 98px "left pad right" 1fr / 1fr 480px 1fr; }
 .hero > .words { grid-area: words; }
-.pad { grid-area: pad; display: block; width: 100%; max-width: 480px; height: auto; overflow: visible; }
-.side { display: grid; row-gap: 16px; align-content: start; padding-top: 98px; }
+svg { display: block; width: 100%; max-width: 480px; height: auto; overflow: visible; }
+.pad { grid-area: pad; }
+.side { display: grid; row-gap: 16px; align-content: start; }
 .side.left { grid-area: left; } .side.right { grid-area: right; }
 .side label { display: block; }
 .side span { display: block; height: 20px; margin-bottom: 4px; font-size: 14px; line-height: 20px; white-space: nowrap; }
@@ -67,31 +68,49 @@ body:not([data-state=on]) .hero { grid-template: "start pad" auto / 1fr 480px; a
 .steps { margin: 12px 0 24px; padding-left: 20px; color: var(--second); }
 .steps li + li { margin-top: 8px; }
 .problem { color: var(--bad); margin-top: 20px; }
+.problem.note { color: var(--second); }
 
 .body { fill: url(#plastic); stroke: #ffffff1f; }
-.part.shoulder { fill: #2c2d31; }
-.part { fill: #3f4046; stroke: transparent; stroke-width: 2; transition: stroke .16s var(--ease), fill .16s var(--ease); }
+.part { fill: #3f4046; stroke: transparent; stroke-width: 2; transition: stroke .16s var(--ease), fill .08s var(--ease); }
+.trigger { --pull: 0%; fill: color-mix(in srgb, var(--side) var(--pull), #2c2d31); }
 .cap { fill: #2a2b2f; }
+:is([data-key="5"], [data-key="6"]) { stroke: var(--card); }
+.view :is([data-key="7"], [data-key="8"]) { fill: #2c2d31; }
+.sign { fill: none; stroke: #d5d6da; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.finger { fill: none; }
+.finger.touched { fill: var(--side); }
 .glass { fill: #17181a; stroke: #ffffff1f; transition: opacity .16s var(--ease), stroke .16s var(--ease); }
 .ring { fill: #1b1c1f; stroke: #5c5d64; stroke-width: 3; transition: stroke .3s var(--ease); }
 .paddle rect { fill: #17181a; stroke: #85868d; stroke-dasharray: 3 3; transition: fill .16s var(--ease), stroke .16s var(--ease); }
-.pad text { font: 500 11px system-ui, "Segoe UI", sans-serif; fill: #d5d6da; text-anchor: middle; dominant-baseline: central; }
+svg text { font: 500 11px system-ui, "Segoe UI", sans-serif; fill: #d5d6da; text-anchor: middle; dominant-baseline: central; }
 .lead { stroke: var(--edge); transition: stroke .16s var(--ease); }
 body:not([data-state=on]) .lead { display: none; }
-.pointer { fill: none; transition: fill .16s var(--ease); }
+.pointer { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; transition: fill .16s var(--ease), stroke .16s var(--ease); }
+.pointer.used { fill: var(--right); stroke: var(--right); }
+.rail.of-left { fill: var(--left); } .rail.of-right { fill: var(--right); }
 [data-state=on] .ring.of-left { stroke: var(--left); } [data-state=on] .ring.of-right { stroke: var(--right); }
 .of-left { --side: #4cb9ea; --edge-side: var(--left); } .of-right { --side: #ff7b64; --edge-side: var(--right); }
-.set rect { fill: var(--side); stroke: var(--side); stroke-dasharray: none; }
-.set text { fill: #17181a; }
+[data-mode=pro] { --left: #8b8b91; --right: #8b8b91; }  /* a Pro Controller has no halves */
+[data-mode=pro] .of-left, [data-mode=pro] .of-right { --side: #e4e4e8; }
+.set rect { stroke: var(--side); stroke-dasharray: none; }
+.set text { fill: var(--side); }
 .set .lead { stroke: var(--edge-side); }
 .by-left { stroke: #4cb9ea; } .by-right { stroke: #ff7b64; }
+[data-mode=pro] :is(.by-left, .by-right) { stroke: #a9a9ae; }
+.part.part.down, .paddle.down rect, .glass.down { fill: var(--side); }
+.down + text, .paddle.down text { fill: #17181a; }
+.down + .sign { stroke: #17181a; }
 .touch-off { opacity: .35; }
 [data-state=on] .glass.of-right:not(.touch-off) { stroke: var(--side); }
-[data-state=on] .glass:not(.touch-off) + .pointer { fill: #ff7b64; }
 
-.cards { display: grid; grid-template: "switches tunes" auto "holds tunes" 1fr / 360px 1fr; gap: 16px; margin-top: 16px; }
-.switches { grid-area: switches; } .tunes { grid-area: tunes; display: flex; flex-direction: column; justify-content: space-between; } .holds { grid-area: holds; }
-body:not([data-state=on]) .holds { grid-column: 1 / -1; grid-row: 1; }
+.view { margin-top: 16px; }
+[data-state=on] .view { display: grid; grid-template-columns: 1fr 376px; }
+.sees { display: flex; flex-direction: column; min-width: 0; padding-right: 32px; }
+#says { height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sees svg { margin: auto; }
+[data-mode=pair] #procon, [data-mode=pro] #pair { display: none; }
+[data-state=on] .options { border-left: 1px solid var(--line); padding-left: 32px; }
+[data-state=on] .holds { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 24px; }
 .switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; cursor: pointer; }
 .switch:first-of-type { margin-top: 8px; }
 .switch input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--off); position: relative; flex: none; cursor: pointer; transition: background-color .14s var(--ease); }
@@ -100,8 +119,11 @@ body:not([data-state=on]) .holds { grid-column: 1 / -1; grid-row: 1; }
 .switch input:checked::before { transform: translateX(16px); }
 .switch .quiet { display: block; }
 
-.tune { display: grid; grid-template-columns: 1fr 184px auto; align-items: center; gap: 12px; margin-top: 12px; }
-.loud { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; border: 0; margin: 20px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
+.tunes { margin-top: 16px; }
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: 16px; }
+.tune { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; }
+.tune label { grid-column: 1 / -1; }
+.loud { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; border: 0; margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
 .loud legend { float: left; padding: 0; }
 .loud div { display: flex; gap: 20px; }
 .loud label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -125,22 +147,24 @@ footer { margin-top: 16px; }
   [data-state=on] .hero { grid-template: "words words" auto "pad pad" auto "left right" auto / 1fr 1fr; gap: 16px; }
   body:not([data-state=on]) .hero { grid-template: "pad" auto "start" auto / 1fr; gap: 24px; }
   .pad { justify-self: center; }
-  .side { padding-top: 0; min-width: 0; }
-  .cards { grid-template: "switches" auto "tunes" auto "holds" auto / 1fr; }
+  .side { min-width: 0; }
+  [data-state=on] .view { grid-template-columns: 1fr; }
+  .sees { padding: 0 0 24px; }
+  .sees svg { margin: 16px auto 0; }
+  [data-state=on] .options { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
 }
 @media (max-width: 520px) {
   h1 { font-size: 26px; line-height: 32px; }
   section { padding: 20px 16px; }
   .side i { display: none; }
-  .pad text { font-size: 15px; }
-  .tune { grid-template-columns: 1fr auto; gap: 4px 8px; margin-top: 16px; }
-  .tune label { grid-column: 1 / -1; }
+  svg text { font-size: 15px; }
+  .list { grid-template-columns: 1fr; gap: 16px; }
   .save p { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
-<body data-state="off">
+<body data-state="off" data-mode="pair">
 <main>
 <form id="form">
   <header>
@@ -170,12 +194,12 @@ footer { margin-top: 16px; }
       <label><span><b>L4</b> <i data-t="upper"></i></span><select id="job0"></select></label>
       <label><span><b>L5</b> <i data-t="lower"></i></span><select id="job2"></select></label>
     </div>
-    <!-- Drawn for this page. The numbers in data-key are those of the lists: what a back button repeats lights up -->
-    <svg class="pad" viewBox="0 8 480 304" width="480" height="304" role="img" aria-labelledby="padTitle">
+    <!-- All three drawn for this page. data-key: the number of the button in the lists of the back buttons -->
+    <svg class="pad" id="steam" viewBox="0 8 480 304" width="480" height="304" role="img" aria-labelledby="padTitle">
       <title id="padTitle" data-t="drawing"></title>
       <defs><linearGradient id="plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34353a"/><stop offset="1" stop-color="#242529"/></linearGradient></defs>
-      <path class="part shoulder" data-key="7" d="M94 48C98 30 114 24 140 23 150 23 154 27 154 35V46Z"/>
-      <path class="part shoulder" data-key="8" d="M386 48C382 30 366 24 340 23 330 23 326 27 326 35V46Z"/>
+      <path class="part trigger" id="pull0" data-key="7" d="M94 48C98 30 114 24 140 23 150 23 154 27 154 35V46Z"/>
+      <path class="part trigger" id="pull1" data-key="8" d="M386 48C382 30 366 24 340 23 330 23 326 27 326 35V46Z"/>
       <path class="part" data-key="5" d="M68 72C76 48 102 37 152 36 163 36 169 40 169 47L110 62Z"/>
       <path class="part" data-key="6" d="M412 72C404 48 378 37 328 36 317 36 311 40 311 47L370 62Z"/>
       <path class="body" d="M104 50C150 40 330 40 376 50 406 57 422 84 432 122 446 174 456 222 451 260 447 290 426 304 406 302 386 300 380 276 366 258 357 247 345 244 328 244H152C135 244 123 247 114 258 100 276 94 300 74 302 54 304 33 290 29 260 24 222 34 174 48 122 58 84 74 57 104 50Z"/>
@@ -189,10 +213,10 @@ footer { margin-top: 16px; }
       <circle class="part" data-key="3" cx="355" cy="98" r="11"/><text x="355" y="98">X</text>
       <circle class="part" data-key="2" cx="397" cy="98" r="11"/><text x="397" y="98">B</text>
       <circle class="part" data-key="1" cx="376" cy="119" r="11"/><text x="376" y="119">A</text>
-      <circle class="ring of-left" cx="180" cy="126" r="26"/><circle class="part cap" data-key="11" cx="180" cy="126" r="17"/>
-      <circle class="ring of-right" cx="300" cy="126" r="26"/><circle class="part cap" data-key="12" cx="300" cy="126" r="17"/>
-      <rect class="glass" x="126" y="164" width="66" height="66" rx="12" transform="rotate(9 159 197)"/>
-      <rect class="glass of-right" id="touch" x="288" y="164" width="66" height="66" rx="12" transform="rotate(-9 321 197)"/><path class="pointer" d="M314 184V208L320 202.500 324 211 328 209 324 200.500H332Z"/>
+      <circle class="ring of-left" cx="180" cy="126" r="26"/><circle class="part cap" data-key="11" data-stick="0" cx="180" cy="126" r="17"/>
+      <circle class="ring of-right" cx="300" cy="126" r="26"/><circle class="part cap" data-key="12" data-stick="2" cx="300" cy="126" r="17"/>
+      <g class="of-left" transform="rotate(9 159 197)"><rect class="glass" id="pad0" x="126" y="164" width="66" height="66" rx="12"/><circle class="finger" id="finger0" cx="134" cy="172" r="6"/></g>
+      <g class="of-right" transform="rotate(-9 321 197)"><rect class="glass of-right" id="pad1" x="288" y="164" width="66" height="66" rx="12"/><circle class="finger" id="finger1" cx="296" cy="172" r="6"/></g>
       <rect class="part" data-key="18" x="226" y="190" width="28" height="13" rx="6.500"/><g fill="#d5d6da"><circle cx="234" cy="196.500" r="1.500"/><circle cx="240" cy="196.500" r="1.500"/><circle cx="246" cy="196.500" r="1.500"/></g>
       <g class="paddle of-left" id="paddle0"><path class="lead" d="M-24 150H56"/><rect x="56" y="130" width="28" height="40" rx="8" transform="rotate(9 70 150)"/><text x="70" y="150">L4</text></g>
       <g class="paddle of-left" id="paddle2"><path class="lead" d="M-24 230H48"/><rect x="47" y="210" width="28" height="40" rx="8" transform="rotate(5 61 230)"/><text x="61" y="230">L5</text></g>
@@ -205,40 +229,78 @@ footer { margin-top: 16px; }
     </div>
   </section>
 
-  <div class="cards">
-    <section class="switches live">
-      <h2 data-t="switches"></h2>
-      <label class="switch"><span data-t="gyro"></span><input type="checkbox" id="on1"></label>
-      <label class="switch"><span data-t="rumble"></span><input type="checkbox" id="on2"></label>
-      <label class="switch"><span><span data-t="mouse"></span><span class="quiet" data-t="mouseNote"></span></span><input type="checkbox" id="on4"></label>
-    </section>
+  <section class="view">
+    <div class="sees live">
+      <h2 id="sees"></h2>
+      <p class="quiet" id="says"></p>
+      <svg id="pair" viewBox="0 0 480 272" width="480" height="272" role="img" aria-labelledby="pairTitle">
+        <title id="pairTitle">Joy-Con 2</title>
+        <g data-lean="150 144">
+          <path class="part" data-key="7" d="M118 44C120 20 134 8 152 8H172C178 8 182 12 182 18V44Z"/>
+          <path class="part" data-key="5" d="M108 64C108 34 124 18 150 18H182C188 18 192 22 192 28V64Z"/>
+          <rect class="rail of-left" x="186" y="44" width="12" height="204" rx="4"/>
+          <path class="body" d="M148 26H182A10 10 0 0 1 192 36V254A10 10 0 0 1 182 264H148A40 40 0 0 1 108 224V66A40 40 0 0 1 148 26Z"/>
+          <circle class="part" data-key="9" cx="176" cy="46" r="8"/><path class="sign" d="M173 46H179"/><circle class="ring of-left" cx="148" cy="90" r="24"/><circle class="part cap" data-key="11" data-stick="0" cx="148" cy="90" r="15"/>
+          <circle class="part" data-key="13" cx="148" cy="136" r="10"/><path class="sign" d="M145 138L148 134 151 138"/><circle class="part" data-key="14" cx="148" cy="176" r="10"/><path class="sign" d="M145 174L148 178 151 174"/><circle class="part" data-key="15" cx="128" cy="156" r="10"/><path class="sign" d="M130 153L126 156 130 159"/><circle class="part" data-key="16" cx="168" cy="156" r="10"/><path class="sign" d="M166 153L170 156 166 159"/><rect class="part" data-key="18" x="156" y="204" width="16" height="16" rx="4"/><circle class="sign" cx="164" cy="212" r="3"/>
+        </g>
+        <g data-lean="330 144">
+          <path class="part" data-key="8" d="M362 44C360 20 346 8 328 8H308C302 8 298 12 298 18V44Z"/>
+          <path class="part" data-key="6" d="M372 64C372 34 356 18 330 18H298C292 18 288 22 288 28V64Z"/>
+          <rect class="rail of-right" x="282" y="44" width="12" height="204" rx="4"/>
+          <path class="body" d="M332 26H298A10 10 0 0 0 288 36V254A10 10 0 0 0 298 264H332A40 40 0 0 0 372 224V66A40 40 0 0 0 332 26Z"/>
+          <circle class="part" data-key="10" cx="304" cy="46" r="8"/><path class="sign" d="M301 46H307M304 43V49"/><circle class="part" data-key="4" cx="332" cy="70" r="10"/><text x="332" y="70">X</text><circle class="part" data-key="3" cx="312" cy="90" r="10"/><text x="312" y="90">Y</text><circle class="part" data-key="2" cx="352" cy="90" r="10"/><text x="352" y="90">A</text><circle class="part" data-key="1" cx="332" cy="110" r="10"/><text x="332" y="110">B</text>
+          <circle class="ring of-right" cx="332" cy="156" r="24"/><circle class="part cap" data-key="12" data-stick="2" cx="332" cy="156" r="15"/><circle class="part" data-key="17" cx="316" cy="212" r="10"/><path class="sign" d="M311 212L316 208 321 212M313 212V216H319V212"/>
+        </g>
+        <path class="pointer" id="mouse" d="M426 132V160L433 153.500 438 164 443 161.500 438 151.500H447Z"/>
+      </svg>
+      <svg id="procon" viewBox="0 0 480 272" width="480" height="272" role="img" aria-labelledby="proTitle">
+        <title id="proTitle">Pro Controller</title>
+        <g data-lean="240 130">
+          <path class="part" data-key="7" d="M104 40C108 18 124 8 148 8 160 8 166 12 166 20V36Z"/><path class="part" data-key="8" d="M376 40C372 18 356 8 332 8 320 8 314 12 314 20V36Z"/>
+          <path class="part" data-key="5" d="M80 62C90 32 114 22 164 20 176 19 182 24 182 32L120 54Z"/><path class="part" data-key="6" d="M400 62C390 32 366 22 316 20 304 19 298 24 298 32L360 54Z"/>
+          <path class="body" d="M140 32C200 24 280 24 340 32 384 38 404 66 418 108 434 156 444 202 436 236 430 260 408 268 392 254 372 236 358 210 330 204 300 199 180 199 150 204 122 210 108 236 88 254 72 268 50 260 44 236 36 202 46 156 62 108 76 66 96 38 140 32Z"/>
+          <circle class="part" data-key="9" cx="196" cy="62" r="8"/><path class="sign" d="M193 62H199"/><circle class="part" data-key="10" cx="284" cy="62" r="8"/><path class="sign" d="M281 62H287M284 59V65"/><rect class="part" data-key="18" x="206" y="86" width="16" height="16" rx="4"/><circle class="sign" cx="214" cy="94" r="3"/><circle class="part" data-key="17" cx="266" cy="94" r="10"/><path class="sign" d="M261 94L266 90 271 94M263 94V98H269V94"/>
+          <circle class="ring of-left" cx="128" cy="92" r="27"/><circle class="part cap" data-key="11" data-stick="0" cx="128" cy="92" r="18"/><circle class="part" data-key="4" cx="352" cy="68" r="12"/><text x="352" y="68">X</text><circle class="part" data-key="3" cx="328" cy="92" r="12"/><text x="328" y="92">Y</text><circle class="part" data-key="2" cx="376" cy="92" r="12"/><text x="376" y="92">A</text><circle class="part" data-key="1" cx="352" cy="116" r="12"/><text x="352" y="116">B</text>
+          <circle class="part" data-key="13" cx="188" cy="130" r="10"/><path class="sign" d="M185 132L188 128 191 132"/><circle class="part" data-key="14" cx="188" cy="170" r="10"/><path class="sign" d="M185 168L188 172 191 168"/><circle class="part" data-key="15" cx="168" cy="150" r="10"/><path class="sign" d="M170 147L166 150 170 153"/><circle class="part" data-key="16" cx="208" cy="150" r="10"/><path class="sign" d="M206 147L210 150 206 153"/><circle class="ring of-right" cx="292" cy="150" r="27"/><circle class="part cap" data-key="12" data-stick="2" cx="292" cy="150" r="18"/>
+        </g>
+      </svg>
+    </div>
+    <div class="options">
+      <div class="live">
+        <h2 data-t="switches"></h2>
+        <label class="switch"><span data-t="gyro"></span><input type="checkbox" id="on1"></label>
+        <label class="switch"><span data-t="rumble"></span><input type="checkbox" id="on2"></label>
+        <label class="switch"><span><span data-t="mouse"></span><span class="quiet" data-t="mouseNote"></span></span><input type="checkbox" id="on4"></label>
+      </div>
+      <div class="holds">
+        <h2 data-t="holds"></h2>
+        <p class="quiet" data-t="holdsNote"></p>
+        <dl>
+          <dt><kbd>Steam</kbd> + <kbd>Y</kbd></dt><dd data-t="holdOff"></dd>
+          <dt><kbd>L4</kbd> + <kbd>...</kbd></dt><dd data-t="holdMode"></dd>
+        </dl>
+      </div>
+    </div>
+  </section>
 
-    <section class="tunes live" id="tunes">
-      <h2 data-t="tunes"></h2>
+  <section class="tunes live" id="tunes">
+    <h2 data-t="tunes"></h2>
+    <div class="list">
       <div class="tune"><label for="tune0" data-t="pair"></label><select id="tune0"></select><button type="button" data-play="0" data-t="play"></button></div>
       <div class="tune"><label for="tune1" data-t="pro"></label><select id="tune1"></select><button type="button" data-play="1" data-t="play"></button></div>
       <div class="tune"><label for="tune2" data-t="goodbye"></label><select id="tune2"></select><button type="button" data-play="2" data-t="play"></button></div>
       <div class="tune"><label for="tune4" data-t="search"></label><select id="tune4"></select><button type="button" data-play="4" data-t="play"></button></div>
-      <fieldset class="loud">
-        <legend data-t="loudness"></legend>
-        <div>
-          <label><input type="radio" name="loud" value="1"><span data-t="quiet"></span></label>
-          <label><input type="radio" name="loud" value="0"><span data-t="usual"></span></label>
-          <label><input type="radio" name="loud" value="2"><span data-t="loud"></span></label>
-        </div>
-      </fieldset>
-      <p class="quiet" data-t="tunesNote"></p>
-    </section>
-
-    <section class="holds">
-      <h2 data-t="holds"></h2>
-      <p class="quiet" data-t="holdsNote"></p>
-      <dl>
-        <dt><kbd>Steam</kbd> + <kbd>Y</kbd></dt><dd data-t="holdOff"></dd>
-        <dt><kbd>L4</kbd> + <kbd>...</kbd></dt><dd data-t="holdMode"></dd>
-      </dl>
-    </section>
-  </div>
+    </div>
+    <fieldset class="loud">
+      <legend data-t="loudness"></legend>
+      <div>
+        <label><input type="radio" name="loud" value="1"><span data-t="quiet"></span></label>
+        <label><input type="radio" name="loud" value="0"><span data-t="usual"></span></label>
+        <label><input type="radio" name="loud" value="2"><span data-t="loud"></span></label>
+      </div>
+    </fieldset>
+    <p class="quiet" data-t="tunesNote"></p>
+  </section>
 
   <div class="save live">
     <p class="quiet" id="saved" aria-live="polite"></p>
@@ -251,11 +313,12 @@ footer { margin-top: 16px; }
 
 <script id="protocol">
 "use strict";
-// The same as src/usb/usbd/switch_pro/switch_setup.h of the firmware
+// The same as switch_setup.h and switch_live.h in src/usb/usbd/switch_pro of the firmware
 const SIGN = [0xA2, 0x53, 0x43, 0x32];
-const REPORT_TO = 1, REPORT_FROM = 5, REPORT_LEN = 63, VERSION = 1;
+const JOYCON = 0x2066, PRO = 0x2009;  // the two modes of the board
+const REPORT_TO = 1, REPORT_FROM = { [JOYCON]: 5, [PRO]: 0x81 }, REPORT_LEN = 63, VERSION = 1;
 const ASK = 1, SAVE = 2, PLAY = 3;
-const HAS_TUNES = 1, HAS_PRO = 2;
+const HAS_TUNES = 1, HAS_LIVE = 4;
 const NO_TUNE = 15, TUNES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14];  // 11 is the signal of the battery
 const AT_FIRST = [1, 2, NO_TUNE, 0, 12];  // pair, Pro Controller, switching off, loudness, search
 
@@ -281,6 +344,19 @@ function answer(bytes) {
       tunes,
     },
     battery: { state: bytes[13], level: bytes[14] },
+    live: bytes[6] & HAS_LIVE && bytes.length >= 41 ? pressed(bytes.subarray(15)) : null,
+  };
+}
+
+function pressed(b) {
+  const word = at => b[at] | b[at + 1] << 8 | b[at + 2] << 16 | b[at + 3] << 24;
+  const pad = at => ({ touched: !!(b[at] & 1), clicked: !!(b[at] & 2), x: b[at + 1] / 255, y: b[at + 2] / 255 });
+  const stick = v => Math.max(-1, (v - 128) / 127);
+  return {
+    pressed: word(0), sent: word(4),  // on the controller, and what the console gets
+    sticks: [...b.subarray(8, 12)].map(stick), sentSticks: [...b.subarray(12, 16)].map(stick),
+    triggers: [b[16] / 255, b[17] / 255], pads: [pad(18), pad(21)],
+    leaning: Math.max(-1, Math.min(1, (b[24] << 24 >> 24) / 64)), mouse: !!b[25],
   };
 }
 
@@ -300,13 +376,14 @@ const NAMES = {
     title: "Steam Controller on a Switch 2", other: "По-русски", connect: "Connect",
     off: "The board is not connected", waiting: "Asking the board", on: "The board is connected", begin: "Settings are in the board",
     step1: "Connect the board to this computer with a cable, with the Puck in it",
-    step2: "Press Connect", step3: "Choose “Joy-Con 2 (R)” in the list: that is the board",
+    step2: "Press Connect", step3: "Choose “Joy-Con 2 (R)” or “Joypad (Switch Pro)” in the list: that is the board",
     switches: "On or off", gyro: "Gyro", rumble: "Vibration", mouse: "Right trackpad",
     mouseNote: "Mouse in the Joy-Con 2 mode, camera in the Pro Controller mode",
-    backs: "Back buttons", backsNote: "Each one repeats a button of the console. The drawing shows where that one is",
+    backs: "Back buttons", backsNote: "Each one repeats a button of the console",
     upper: "upper", lower: "lower", drawing: "Steam Controller from the front, the back buttons shown through the grips",
     jobs: ["Nothing", "B, lower", "A, right", "Y, left", "X, upper", "L", "R", "ZL", "ZR", "−", "+", "Left stick, pressed", "Right stick, pressed",
            "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture"],
+    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", asleep: "The controller is off",
     tunes: "Tunes", pair: "Ready as Joy-Con 2", pro: "Ready as Pro Controller", goodbye: "Switching off", search: "The console searches for it",
     play: "Play", loudness: "Loudness", quiet: "quiet", usual: "usual", loud: "loud",
     tunesNote: "Without vibration only the one for the search plays. That one is always loud",
@@ -320,7 +397,7 @@ const NAMES = {
     battery: n => `, the controller has ${n} %`, charging: n => `, the controller has ${n} % and is charging`,
     noController: ". The controller is off, the Steam button switches it on",
     noBrowser: "This browser cannot talk to the board. Open the page in Chrome or Edge on a computer.",
-    proMode: "The board is in the Pro Controller mode, which has no settings. On the controller hold L4 and then “...”, both for a second. When the board is back, press Connect again.",
+    lost: "Changed the mode? Press Connect and choose the board again. The browser asks once for each mode.",
     silent: "The board does not answer. Its firmware is probably older than beta 2.",
     newer: "The firmware of the board is newer than this page. Reload the page.",
     failed: "The board could not be opened. Unplug it, plug it in again and press Connect.",
@@ -330,13 +407,14 @@ const NAMES = {
     title: "Steam Controller на Switch 2", other: "In English", connect: "Подключить",
     off: "Плата не подключена", waiting: "Спрашиваю плату", on: "Плата подключена", begin: "Настройки хранит плата",
     step1: "Подключи плату к этому компьютеру кабелем, Puck должен быть в ней",
-    step2: "Нажми «Подключить»", step3: "Выбери в списке «Joy-Con 2 (R)»: это и есть плата",
+    step2: "Нажми «Подключить»", step3: "Выбери в списке «Joy-Con 2 (R)» или «Joypad (Switch Pro)»: это и есть плата",
     switches: "Включить или выключить", gyro: "Гироскоп", rumble: "Вибрация", mouse: "Правая площадка",
     mouseNote: "Мышь в режиме Joy-Con 2, камера в режиме Pro Controller",
-    backs: "Задние кнопки", backsNote: "Каждая повторяет кнопку приставки. На рисунке видно, где эта кнопка",
+    backs: "Задние кнопки", backsNote: "Каждая повторяет кнопку приставки",
     upper: "верхняя", lower: "нижняя", drawing: "Steam Controller спереди, задние кнопки видны сквозь рукоятки",
     jobs: ["Ничего", "B, нижняя", "A, правая", "Y, левая", "X, верхняя", "L", "R", "ZL", "ZR", "−", "+", "Нажатие левого стика", "Нажатие правого стика",
            "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана"],
+    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", asleep: "Контроллер выключен",
     tunes: "Мелодии", pair: "Включился как Joy-Con 2", pro: "Включился как Pro Controller", goodbye: "Выключается", search: "Приставка его ищет",
     play: "Послушать", loudness: "Громкость", quiet: "тихо", usual: "обычно", loud: "громко",
     tunesNote: "Если вибрация выключена, играет только мелодия поиска. Она всегда громкая",
@@ -350,7 +428,7 @@ const NAMES = {
     battery: n => `, заряд контроллера ${n} %`, charging: n => `, заряд контроллера ${n} %, заряжается`,
     noController: ". Контроллер выключен, включи его кнопкой Steam",
     noBrowser: "Этот браузер не умеет говорить с платой. Открой страницу в Chrome или Edge на компьютере.",
-    proMode: "Плата сейчас в режиме Pro Controller, в нём настроек нет. На контроллере зажми L4, потом «...», и держи обе секунду. Когда плата вернётся, нажми «Подключить» ещё раз.",
+    lost: "Режим сменился? Нажми «Подключить» и выбери плату ещё раз. Браузер спрашивает один раз для каждого режима.",
     silent: "Плата не отвечает. Наверное, прошивка в ней старше, чем бета 2.",
     newer: "Прошивка в плате новее этой страницы. Обнови страницу.",
     failed: "Не получилось открыть плату. Отключи её, подключи снова и нажми «Подключить».",
@@ -359,10 +437,10 @@ const NAMES = {
 };
 
 const $ = id => document.getElementById(id);
-const NINTENDO = 0x057E, JOYCON = 0x2066, PRO = 0x2009;
+const NINTENDO = 0x057E;
 let language = navigator.language.startsWith("ru") ? "ru" : "en";
 let T, board = null, now = null, waiting = null, chain = Promise.resolve();
-let state = "off", problem = "", message = "nothing", battery = null;
+let state = "off", problem = "", message = "nothing", battery = null, lost = 0, visit = 0;
 
 // ---- What is on the page
 
@@ -404,10 +482,12 @@ function choose(s) {
 function show() {
   $("state").textContent = T[state];
   document.body.dataset.state = state;
+  $("sees").textContent = document.body.dataset.mode === "pro" ? T.seesPro : T.seesPair;
   $("connect").disabled = state === "waiting";
   $("connect").hidden = $("steps").hidden = !navigator.hid;
   $("problem").hidden = !problem;
   $("problem").textContent = problem ? T[problem] : "";
+  $("problem").classList.toggle("note", problem === "lost");
   $("battery").hidden = !battery;
   const heard = battery && battery.level > 0;
   if (battery) $("battery").textContent = heard ? T[battery.state === 2 ? "charging" : "battery"](battery.level) : T.noController;
@@ -422,21 +502,61 @@ function show() {
   draw();
 }
 
-function draw() {  // blue is the left half, red the right one, as on the Joy-Con 2
+const LEFT = [5, 7, 9, 11, 13, 14, 15, 16, 18];  // blue is the left half, red the right one, as on the Joy-Con 2
+const parts = [...document.querySelectorAll("[data-key]")].map(e => ({ e, key: +e.dataset.key, seen: !e.closest("#steam") }));
+for (const { e, key } of parts) e.classList.add(LEFT.includes(key) ? "of-left" : "of-right");
+const caps = [...document.querySelectorAll("[data-stick]")].map(e => ({ e, at: +e.dataset.stick, seen: !e.closest("#steam") }));
+const leaning = [...document.querySelectorAll("[data-lean]")];
+const PADDLES = [20, 21, 24, 25];  // their bits: L4, R4, L5, R5
+
+function draw() {
   const jobs = [0, 1, 2, 3].map(i => state === "on" ? +$("job" + i).value : 0);
   jobs.forEach((job, i) => $("paddle" + i).classList.toggle("set", job > 0));
-  for (const part of document.querySelectorAll("[data-key]")) {
-    const by = jobs.indexOf(+part.dataset.key);
-    part.classList.toggle("by-left", by === 0 || by === 2);
-    part.classList.toggle("by-right", by === 1 || by === 3);
+  for (const { e, key, seen } of parts) {
+    const by = seen ? jobs.indexOf(key) : -1;
+    e.classList.toggle("by-left", by === 0 || by === 2);
+    e.classList.toggle("by-right", by === 1 || by === 3);
   }
-  $("touch").classList.toggle("touch-off", state === "on" && !$("on4").checked);
+  const mouse = state !== "on" || $("on4").checked;
+  $("pad1").classList.toggle("touch-off", !mouse);
+  $("mouse").style.visibility = mouse ? "" : "hidden";
+}
+
+let angle = 0, said = "", saidAt = 0;
+function drawLive(l) {
+  for (const { e, key, seen } of parts) e.classList.toggle("down", !!((seen ? l.sent : l.pressed) >> key - 1 & 1));
+  PADDLES.forEach((bit, i) => $("paddle" + i).classList.toggle("down", !!(l.pressed >> bit & 1)));
+  for (const { e, at, seen } of caps) {
+    const s = seen ? l.sentSticks : l.sticks;
+    e.setAttribute("transform", `translate(${(s[at] * 9).toFixed(1)} ${(s[at + 1] * 9).toFixed(1)})`);
+  }
+  l.pads.forEach((pad, i) => {
+    $("finger" + i).classList.toggle("touched", pad.touched && !pad.clicked);
+    $("finger" + i).setAttribute("transform", `translate(${(pad.x * 50).toFixed(1)} ${(pad.y * 50).toFixed(1)})`);
+    $("pad" + i).classList.toggle("down", pad.clicked);
+    $("pull" + i).style.setProperty("--pull", `${Math.round(l.triggers[i] * 100)}%`);
+  });
+  const finger = l.pads[1];
+  $("mouse").classList.toggle("used", l.mouse);
+  $("mouse").setAttribute("transform", l.mouse && finger.touched ? `translate(${(finger.x * 60 - 30).toFixed(1)} ${(finger.y * 80 - 40).toFixed(1)})` : "");
+  // The left grip lower turns the drawing to the left. Without the gyro the console does not see it
+  const wanted = now.off & 1 ? 0 : -Math.asin(l.leaning) * 180 / Math.PI;
+  angle += ((Math.abs(wanted) < 3 ? 0 : wanted) - angle) * .25;
+  for (const e of leaning) e.setAttribute("transform", `rotate(${Math.round(angle * 10) / 10 + 0} ${e.dataset.lean})`);
+
+  const names = T.jobs.slice(1).filter((_, i) => l.sent >> i & 1).map(name => name.split(",")[0]).join(", ");
+  if (names || performance.now() - saidAt > 1500) {  // the last ones can be read for a moment
+    said = names;
+    saidAt = performance.now();
+  }
+  const text = said || (battery.level > 0 ? T.press : T.asleep);
+  if ($("says").textContent !== text) $("says").textContent = text;
 }
 
 // ---- The board
 
 function heard(event) {
-  if (event.reportId !== REPORT_FROM || !waiting) return;
+  if (!waiting || event.reportId !== REPORT_FROM[event.device.productId]) return;
   const a = answer(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
   if (a && a.what === waiting.what) waiting.done(a);
 }
@@ -445,12 +565,14 @@ function heard(event) {
 function talk(what, data) {
   const turn = chain.then(async () => {
     for (let attempt = 0; attempt < 3 && board; attempt++) {
+      let timer;
       const reply = new Promise(done => {
         waiting = { what, done };
-        setTimeout(() => done(null), 500);
+        timer = setTimeout(() => done(null), 500);
       });
       try { await board.sendReport(REPORT_TO, command(what, data)); } catch { return null; }
       const a = await reply;
+      clearTimeout(timer);
       waiting = null;
       if (a) return a;
     }
@@ -461,22 +583,25 @@ function talk(what, data) {
 }
 
 function gone(why = "") {
+  visit++;
   board = null; now = null; battery = null; state = "off"; problem = why; message = "nothing";
   show();
 }
 
 async function open(device) {
   if (board) return;
-  if (device.productId === PRO) return gone("proMode");
+  clearTimeout(lost);
+  const mine = visit;
   board = device;
+  document.body.dataset.mode = device.productId === PRO ? "pro" : "pair";
   state = "waiting"; problem = "";
   show();
   try {
     if (!device.opened) await device.open();
-  } catch { return board === device && gone("failed"); }
+  } catch { return visit === mine && gone("failed"); }
   device.oninputreport = heard;
   const a = await talk(ASK);
-  if (board !== device) return;  // unplugged in the meantime
+  if (visit !== mine) return;  // unplugged in the meantime
   if (!a || a.version !== VERSION) {
     device.oninputreport = null;
     device.close().catch(() => {});
@@ -486,6 +611,21 @@ async function open(device) {
   $("tunes").hidden = !(a.has & HAS_TUNES);
   choose(now);
   show();
+  watch(mine);
+}
+
+async function watch(mine) {  // what is pressed, the battery and whether the controller is there
+  let live = true;
+  while (visit === mine) {  // the same board may be back already, with a watch of its own
+    await new Promise(next => live ? requestAnimationFrame(next) : setTimeout(next, 5000));  // no frames while hidden
+    const a = await talk(ASK);
+    if (!a || visit !== mine) continue;
+    const before = battery;
+    battery = a.battery;
+    if (before.level !== battery.level || before.state !== battery.state) show();
+    live = !!a.live;
+    if (live) drawLive(a.live);
+  }
 }
 
 async function save(event) {
@@ -498,12 +638,6 @@ async function save(event) {
   if (a) now = a.settings;
   message = a && same(now, wanted) ? "saved" : "notSaved";
   show();
-}
-
-async function look() {  // the battery, and whether the controller is there
-  if (state !== "on" || document.hidden || message === "saving") return;
-  const a = await talk(ASK);
-  if (a && state === "on") { battery = a.battery; show(); }
 }
 
 $("connect").onclick = async () => {
@@ -521,11 +655,13 @@ for (const b of document.querySelectorAll("[data-play]")) {
 
 translate();
 if (navigator.hid) {
-  const ours = d => d.vendorId === NINTENDO && d.productId === JOYCON;
+  const ours = d => d.vendorId === NINTENDO && d.productId in REPORT_FROM;
   navigator.hid.addEventListener("connect", e => { if (ours(e.device)) open(e.device); });
-  navigator.hid.addEventListener("disconnect", e => { if (e.device === board) gone(); });
+  navigator.hid.addEventListener("disconnect", e => { if (e.device === board) {
+    gone();
+    lost = setTimeout(() => { problem = "lost"; show(); }, 5000);  // a change of the mode takes 3 s
+  } });
   navigator.hid.getDevices().then(all => { const d = all.find(ours); if (d) open(d); });
-  setInterval(look, 5000);
 } else {
   problem = "noBrowser";
   show();
