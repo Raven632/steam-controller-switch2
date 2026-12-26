@@ -6,7 +6,8 @@ Controller of 2026. The board sits in the dock, the controller's own Puck sits i
 [По-русски](README.ru.md)
 
 The console sees either a **pair of Joy-Con 2**, with gyro, vibration and the right trackpad as a mouse,
-or a **Switch Pro Controller**. Two buttons change between them.
+or a **Switch Pro Controller**. Two buttons change between them. Everything else is set up on
+[a page in the browser](https://raven632.github.io/steam-controller-switch2/).
 
 **This is a beta by hobbyists.** Buttons, sticks, gyro, vibration and the mouse have been played on a real
 Switch 2 with earlier builds. This very file has been checked at a PC and not on a console yet. The
@@ -20,7 +21,7 @@ project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
 
 ## Install
 
-1. Download [the firmware](https://github.com/Raven632/steam-controller-switch2/raw/main/firmware/steam-controller-switch2-beta1.uf2).
+1. Download [the firmware](https://github.com/Raven632/steam-controller-switch2/raw/main/firmware/steam-controller-switch2-beta2.uf2).
 2. Connect the board to a PC. Hold BOOT, press RESET, let go of BOOT. A drive appears.
 3. Copy the file to that drive. The board restarts by itself.
 
@@ -33,20 +34,38 @@ project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
 
 The light on the board is blue when the console has both Joy-Con 2, and magenta as a Pro Controller.
 
-| Hold | and press | |
-|---|---|---|
-| L4 | "..." | Joy-Con 2 or Pro Controller |
-| R4 | "..." | gyro off and on |
-| L5 | "..." | vibration off and on |
-| R5 | "..." | right trackpad off and on |
-| Steam | Y | switches the controller off |
+Hold both buttons for a whole second:
+
+| | |
+|---|---|
+| L4, then "..." | changes between Joy-Con 2 and Pro Controller |
+| Steam and Y | switches the controller off. The Steam button switches it on again |
+
+Beta 1 had more of these. They were easy to press by accident, so those switches have moved to the settings page.
+
+## Settings
+
+Connect the board to a computer, with the Puck in it, and open
+**[the settings page](https://raven632.github.io/steam-controller-switch2/)** in Chrome or Edge. There is nothing to install, and the page sends nothing
+to the internet. The settings stay in the board.
+
+![The settings page: back buttons, what the console sees, switches and tunes](docs/settings.png)
+
+- **Back buttons.** Each one repeats a button of the console or resets the gyro.
+- **Gyro reset.** A short press brings the aim back to the center. Or hold the button, sit comfortably and
+  let go: the aim stays where it was.
+- **Gyro, vibration and right trackpad**, each on or off.
+- **Tunes** for each mode, for switching off and for *Search for Controllers*.
+
+It also shows live what you press, how you hold the controller and what the console gets out of it.
 
 [Everything else: all buttons, the lights, what works where, building it yourself](https://github.com/Raven632/joypad-os/blob/steam-controller-switch2/docs/adapters/steam-controller-switch2.md)
 
 ## What does not work
 
 - Waking the console: not as a Pro Controller, and not known yet as a pair.
-- Changing modes and switching the controller off have only been tried at a PC so far.
+- Changing modes, switching the controller off, the settings and the gyro reset have only been tried at a
+  PC so far.
 
 Tried it? Please open an issue and say what worked and what did not.
 
