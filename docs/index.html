@@ -109,10 +109,13 @@ body:not([data-state=on]) .lead { display: none; }
 [data-state=on] .view { display: grid; grid-template-columns: 1fr 376px; }
 .sees { display: flex; flex-direction: column; min-width: 0; padding-right: 32px; }
 #says { height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.scene { position: relative; width: 100%; max-width: 480px; aspect-ratio: 480 / 272; margin: auto; perspective: 1100px; }
+.named { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 24px; }
+.named .link { margin: 0 -8px 0 0; }
+.scene { position: relative; width: 100%; max-width: 432px; aspect-ratio: 480 / 272; margin: auto; perspective: 1100px; }
 .scene svg, .solid { position: absolute; inset: 0; }
 .solid { transform-style: preserve-3d; transform-origin: var(--at); }
 .side-wall { fill: var(--wall); }
+.back { fill: url(#plastic); stroke: #ffffff1f; }
 [data-mode=pair] #procon, [data-mode=pro] #pair { display: none; }
 [data-state=on] .options { border-left: 1px solid var(--line); padding-left: 32px; }
 [data-state=on] .holds { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 24px; }
@@ -155,7 +158,7 @@ footer { margin-top: 16px; }
   .side { min-width: 0; }
   [data-state=on] .view { grid-template-columns: 1fr; }
   .sees { padding: 0 0 24px; }
-  .scene { margin: 16px auto 0; }
+  .scene { margin: 40px auto; }
   [data-state=on] .options { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
 }
 @media (max-width: 520px) {
@@ -238,10 +241,10 @@ footer { margin-top: 16px; }
 
   <section class="view">
     <div class="sees live">
-      <h2 id="sees"></h2>
+      <div class="named"><h2 id="sees"></h2><button class="link" id="front" type="button" data-t="front"></button></div>
       <p class="quiet" id="says"></p>
       <div class="scene" id="pair" role="img" aria-label="Joy-Con 2">
-        <div class="solid" style="--at: 31.25% 53%">
+        <div class="solid" style="--at: 50% 53%">
           <svg viewBox="0 0 480 272" data-z="-8" data-deep="12">
             <path class="part hull" data-key="7" d="M118 44C120 20 134 8 152 8H172C178 8 182 12 182 18V44Z"/>
             <path class="part hull" data-key="5" d="M108 64C108 34 124 18 150 18H182C188 18 192 22 192 28V64Z"/>
@@ -253,8 +256,6 @@ footer { margin-top: 16px; }
             <circle class="part" data-key="13" cx="148" cy="136" r="10"/><path class="sign" d="M145 138L148 134 151 138"/><circle class="part" data-key="14" cx="148" cy="176" r="10"/><path class="sign" d="M145 174L148 178 151 174"/><circle class="part" data-key="15" cx="128" cy="156" r="10"/><path class="sign" d="M130 153L126 156 130 159"/><circle class="part" data-key="16" cx="168" cy="156" r="10"/><path class="sign" d="M166 153L170 156 166 159"/><rect class="part" data-key="18" x="156" y="204" width="16" height="16" rx="4"/><circle class="sign" cx="164" cy="212" r="3"/>
           </svg>
           <svg viewBox="0 0 480 272" data-z="12" data-deep="9"><circle class="part cap hull" data-key="11" data-stick="0" cx="148" cy="90" r="15"/></svg>
-        </div>
-        <div class="solid" style="--at: 68.75% 53%">
           <svg viewBox="0 0 480 272" data-z="-8" data-deep="12">
             <path class="part hull" data-key="8" d="M362 44C360 20 346 8 328 8H308C302 8 298 12 298 18V44Z"/>
             <path class="part hull" data-key="6" d="M372 64C372 34 356 18 330 18H298C292 18 288 22 288 28V64Z"/>
@@ -364,7 +365,7 @@ function answer(bytes) {
       tunes,
     },
     battery: { state: bytes[13], level: bytes[14] },
-    live: bytes[6] & HAS_LIVE && bytes.length >= 41 ? pressed(bytes.subarray(15)) : null,
+    live: bytes[6] & HAS_LIVE && bytes.length >= 48 ? pressed(bytes.subarray(15)) : null,
   };
 }
 
@@ -376,18 +377,9 @@ function pressed(b) {
     pressed: word(0), sent: word(4),  // on the controller, and what the console gets
     sticks: [...b.subarray(8, 12)].map(stick), sentSticks: [...b.subarray(12, 16)].map(stick),
     triggers: [b[16] / 255, b[17] / 255], pads: [pad(18), pad(21)],
-    up: tilt(b[24], b[26], b[27]), mouse: !!b[25],
+    pose: [24, 26, 28, 30].some(at => b[at] | b[at + 1]) ? [24, 26, 28, 30].map(at => (b[at] | b[at + 1] << 8) << 16 >> 16) : null,
+    mouse: !!b[32],
   };
-}
-
-// Which way is up, seen from the controller: to its right side, its upper edge, out of its face.
-// Held as usual, 40 degrees up from a table, it faces the reader
-const HELD = [0, Math.sin(40 * Math.PI / 180), Math.cos(40 * Math.PI / 180)];
-function tilt(...bytes) {
-  const [x, y, z] = bytes.map(v => (v << 24 >> 24) / 64);
-  if (y || z) return [x, y, z];
-  const rest = Math.sqrt(Math.max(0, 1 - x * x));  // a firmware that tells x alone, or no controller
-  return [x, HELD[1] * rest, HELD[2] * rest];
 }
 
 function packed(s) {
@@ -413,7 +405,7 @@ const NAMES = {
     upper: "upper", lower: "lower", drawing: "Steam Controller from the front, the back buttons shown through the grips",
     jobs: ["Nothing", "B, lower", "A, right", "Y, left", "X, upper", "L", "R", "ZL", "ZR", "−", "+", "Left stick, pressed", "Right stick, pressed",
            "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture"],
-    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", asleep: "The controller is off",
+    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", front: "Straighten", frontNote: "Hold the controller in front of you and press this: the drawing faces you again", asleep: "The controller is off",
     tunes: "Tunes", pair: "Ready as Joy-Con 2", pro: "Ready as Pro Controller", goodbye: "Switching off", search: "The console searches for it",
     play: "Play", loudness: "Loudness", quiet: "quiet", usual: "usual", loud: "loud",
     tunesNote: "Without vibration only the one for the search plays. That one is always loud",
@@ -445,7 +437,7 @@ const NAMES = {
     upper: "верхняя", lower: "нижняя", drawing: "Steam Controller спереди, задние кнопки видны сквозь рукоятки",
     jobs: ["Ничего", "B, нижняя", "A, правая", "Y, левая", "X, верхняя", "L", "R", "ZL", "ZR", "−", "+", "Нажатие левого стика", "Нажатие правого стика",
            "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана"],
-    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", asleep: "Контроллер выключен",
+    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", front: "Выровнять", frontNote: "Держи контроллер перед собой и нажми: рисунок снова повернётся прямо", asleep: "Контроллер выключен",
     tunes: "Мелодии", pair: "Включился как Joy-Con 2", pro: "Включился как Pro Controller", goodbye: "Выключается", search: "Приставка его ищет",
     play: "Послушать", loudness: "Громкость", quiet: "тихо", usual: "обычно", loud: "громко",
     tunesNote: "Если вибрация выключена, играет только мелодия поиска. Она всегда громкая",
@@ -488,6 +480,7 @@ function translate() {
   document.title = T.title;
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = T[e.dataset.t];
   $("language").textContent = T.other;
+  $("front").title = T.frontNote;
   for (let i = 0; i < 4; i++) fill($("job" + i), T.jobs.map((text, v) => [v, text]));
   for (const i of [0, 1, 2, 4]) fill($("tune" + i), [[NO_TUNE, T.noTune], ...TUNES.map(v => [v, T.tuneNames[v]])]);
   show();
@@ -549,7 +542,8 @@ for (const layer of document.querySelectorAll("[data-z]")) {
     for (const outline of layer.querySelectorAll(".hull")) {
       const e = outline.cloneNode(false);
       e.removeAttribute("data-key");
-      if (!e.classList.contains("rail")) e.setAttribute("class", "side-wall");
+      const back = deep === +layer.dataset.deep && e.classList.contains("body");
+      if (!e.classList.contains("rail")) e.setAttribute("class", back ? "back" : "side-wall");
       slice.append(e);
     }
     layer.before(slice);
@@ -576,21 +570,36 @@ function draw() {
   $("mouse").style.visibility = mouse ? "" : "hidden";
 }
 
-// The drawing leans as the controller does: the shortest turn that brings its "up" to where it is when held
-let up = HELD;
-function lean(wanted) {
-  up = up.map((v, i) => v + (wanted[i] - v) * .25);
-  const size = Math.hypot(...up);
-  if (size < .2) return;  // thrown in the air
-  const [x, y, z] = up.map(v => v / size);
-  const angle = Math.min(60, Math.acos(Math.min(1, y * HELD[1] + z * HELD[2])) * 180 / Math.PI);
-  const axis = [z * HELD[1] - y * HELD[2], -x * HELD[2], -x * HELD[1]];
-  const turn = angle < .5 ? "none" : `rotate3d(${axis.map(v => v.toFixed(3)).join()},${angle.toFixed(1)}deg)`;
-  for (const e of solids) e.style.transform = turn;
+// The drawing turns as the controller does. The page looks at it from above, as the person who holds it:
+// lifted 40 degrees from a table it faces the reader. Where the front is nobody knows, so it is where
+// the controller points first, or when it is asked for
+const FROM_ABOVE = 40 * Math.PI / 180;
+let front = null;
+function turn(pose) {
+  if (!pose) {
+    front = null;
+    for (const e of solids) e.style.transform = "none";
+    return;
+  }
+  const size = Math.hypot(...pose), [x, y, z, w] = pose.map(v => v / size);
+  // The axes of the controller in the room, one per column: right, away from the reader, up
+  const r = [
+    [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+    [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+    [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+  ];
+  if (front === null) front = Math.hypot(r[0][0], r[1][0]) > .3 ? Math.atan2(r[1][0], r[0][0]) : Math.atan2(-r[0][1], r[1][1]);
+  const c = Math.cos(front), s = Math.sin(front), up = Math.sin(FROM_ABOVE), along = Math.cos(FROM_ABOVE);
+  const columns = [0, 1, 2].map(k => {
+    const right = c * r[0][k] + s * r[1][k], away = c * r[1][k] - s * r[0][k], high = r[2][k];
+    const seen = [right, -(along * away + up * high), along * high - up * away];  // on the screen Y grows downwards
+    return seen.map(v => (k === 1 ? -v : v).toFixed(4)).join();
+  });
+  for (const e of solids) e.style.transform = `matrix3d(${columns.map(v => v + ",0").join()},0,0,0,1)`;
 }
 
 let said = "", saidAt = 0;
-const REST = pressed(new Uint8Array(28).fill(128, 8, 16));  // nothing pressed
+const REST = pressed(new Uint8Array(33).fill(128, 8, 16));  // nothing pressed
 function drawLive(l) {
   for (const { e, key, seen } of parts) e.classList.toggle("down", !!((seen ? l.sent : l.pressed) >> key - 1 & 1));
   PADDLES.forEach((bit, i) => $("paddle" + i).classList.toggle("down", !!(l.pressed >> bit & 1)));
@@ -607,7 +616,8 @@ function drawLive(l) {
   const finger = l.pads[1];
   $("mouse").classList.toggle("used", l.mouse);
   $("mouse").setAttribute("transform", l.mouse && finger.touched ? `translate(${(finger.x * 60 - 30).toFixed(1)} ${(finger.y * 80 - 40).toFixed(1)})` : "");
-  lean(now.off & 1 ? HELD : l.up);  // without the gyro the console does not see it
+  turn(now.off & 1 ? null : l.pose);  // without the gyro the console does not see it
+  $("front").style.visibility = front === null ? "hidden" : "";
 
   const names = T.jobs.slice(1).filter((_, i) => l.sent >> i & 1).map(name => name.split(",")[0]).join(", ");
   if (names || performance.now() - saidAt > 1500) {  // the last ones can be read for a moment
@@ -753,6 +763,7 @@ $("connect").onclick = async () => {
 $("form").onsubmit = save;
 $("form").onchange = () => { message = "nothing"; show(); };
 $("undo").onclick = () => { choose(now); message = "nothing"; show(); };
+$("front").onclick = () => { front = null; };
 $("language").onclick = () => { language = language === "ru" ? "en" : "ru"; translate(); };
 for (const b of document.querySelectorAll("[data-play]")) {
   b.onclick = () => talk(PLAY, [+$("tune" + b.dataset.play).value, b.dataset.play === "4" ? 2 : chosen().tunes[3]]);
