@@ -408,7 +408,7 @@ const NAMES = {
     upper: "upper", lower: "lower", drawing: "Steam Controller from the front, the back buttons shown through the grips",
     jobs: ["Nothing", "B, lower", "A, right", "Y, left", "X, upper", "L", "R", "ZL", "ZR", "−", "+", "Left stick, pressed", "Right stick, pressed",
            "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture", "Gyro reset"],
-    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", center: "Reset gyro", centerTitle: "However the controller is held now, that is straight ahead", asleep: "The controller is off",
+    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", turned: "Press something. Drawing turned aside? Reset the gyro", center: "Reset gyro", centerTitle: "However the controller is held now, that is straight ahead", asleep: "The controller is off",
     tunes: "Tunes", pair: "Ready as Joy-Con 2", pro: "Ready as Pro Controller", goodbye: "Switching off", search: "The console searches for it",
     play: "Play", loudness: "Loudness", quiet: "quiet", usual: "usual", loud: "loud",
     tunesNote: "Without vibration only the one for the search plays. That one is always loud",
@@ -442,7 +442,7 @@ const NAMES = {
     upper: "верхняя", lower: "нижняя", drawing: "Steam Controller спереди, задние кнопки видны сквозь рукоятки",
     jobs: ["Ничего", "B, нижняя", "A, правая", "Y, левая", "X, верхняя", "L", "R", "ZL", "ZR", "−", "+", "Нажатие левого стика", "Нажатие правого стика",
            "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана", "Сброс гироскопа"],
-    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", center: "Сбросить гироскоп", centerTitle: "Как контроллер сейчас в руках, так и будет прямо", asleep: "Контроллер выключен",
+    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", turned: "Нажми что-нибудь. Рисунок повёрнут? Сбрось гироскоп", center: "Сбросить гироскоп", centerTitle: "Как контроллер сейчас в руках, так и будет прямо", asleep: "Контроллер выключен",
     tunes: "Мелодии", pair: "Включился как Joy-Con 2", pro: "Включился как Pro Controller", goodbye: "Выключается", search: "Приставка его ищет",
     play: "Послушать", loudness: "Громкость", quiet: "тихо", usual: "обычно", loud: "громко",
     tunesNote: "Если вибрация выключена, играет только мелодия поиска. Она всегда громкая",
@@ -629,7 +629,7 @@ function drawLive(l) {
     said = names;
     saidAt = performance.now();
   }
-  const text = said || (state === "away" ? "" : battery.level > 0 ? T.press : T.asleep);
+  const text = said || (state === "away" ? "" : battery.level > 0 ? (pose ? T.turned : T.press) : T.asleep);
   if ($("says").textContent !== text) $("says").textContent = text;
 }
 

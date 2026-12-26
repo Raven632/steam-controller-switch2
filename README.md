@@ -52,8 +52,9 @@ to the internet. The settings stay in the board.
 ![The settings page: back buttons, what the console sees, switches and tunes](docs/settings.png)
 
 - **Back buttons.** Each one repeats a button of the console or resets the gyro.
-- **Gyro reset.** A short press brings the aim back to the center. Or hold the button, sit comfortably and
-  let go: the aim stays where it was.
+- **Gyro reset.** Straight ahead is where the controller pointed when it was switched on. If the aim or the
+  drawing on the page is turned aside, reset it. A short press brings the aim back to the center. Or hold the
+  button, sit comfortably and let go: the aim stays where it was.
 - **Gyro, vibration and right trackpad**, each on or off.
 - **Tunes** for each mode, for switching off and for *Search for Controllers*.
 
