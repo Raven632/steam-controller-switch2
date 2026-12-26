@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing leaves this page: it may not load or send anything, only talk to the board over USB -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Steam Controller on a Switch 2</title>
+<style>
+:root {
+  --page: #f6f6f7; --card: #fff; --raised: #f1f1f3; --line: #17171814; --edge: #17171829;
+  --text: #171718; --second: #525256; --muted: #707076; --fill: #171718; --on-fill: #fff; --bad: #b3261e;
+  --left: #1a8fc4; --right: #e0503a; --off: #b9b9be; --wait: #b9770e;
+  --shadow: 0 1px 2px #0000000d; --ease: cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141415; --card: #19191b; --raised: #232325; --line: #ededed14; --edge: #ededed29;
+    --text: #ededed; --second: #a9a9ae; --muted: #8b8b91; --fill: #ededed; --on-fill: #171718; --bad: #f28b82;
+    --left: #4cb9ea; --right: #ff7b64; --off: #55555b; --wait: #e5a33d; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/22px system-ui, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 32px 32px; }
+body:not([data-state=on]) .live, body[data-state=on] .start { display: none; }
+p, h1, h2 { margin: 0; }
+h1 { font-size: 32px; line-height: 38px; font-weight: 500; text-wrap: balance; }
+h2 { font-size: 17px; line-height: 24px; font-weight: 500; }
+.quiet { color: var(--second); font-size: 14px; line-height: 20px; }
+
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
+.status { display: flex; gap: 8px; margin-top: 8px; color: var(--second); }
+.led { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--off); flex: none; transition: background-color .16s var(--ease); }
+[data-state=waiting] .led { background: var(--wait); }
+[data-state=on] .led { background: var(--left); }
+
+section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
+button, select { font: inherit; color: inherit; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); transition: background-color .14s var(--ease), border-color .14s var(--ease), transform .14s var(--ease); }
+button { padding: 0 16px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled), select:hover { border-color: var(--edge); }
+button:active:not(:disabled) { transform: scale(.98); }
+button:disabled { color: var(--muted); opacity: .6; cursor: default; }
+button.main { background: var(--fill); color: var(--on-fill); border-color: transparent; font-weight: 500; }
+button.main:disabled { background: var(--raised); color: var(--muted); }
+button.link { height: 32px; padding: 0 8px; margin: 4px -8px 0 0; border: 0; background: none; color: var(--second); font-size: 14px; }
+button.link:hover { color: var(--text); }
+select { width: 100%; padding: 0 8px; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* The controller with its settings around it. The lines end where the lists are */
+.hero { display: grid; column-gap: 24px; }
+[data-state=on] .hero { grid-template: "words words words" auto "left pad right" auto / 1fr 480px 1fr; row-gap: 8px; }
+.hero > .words { grid-area: words; }
+.pad { grid-area: pad; display: block; width: 100%; max-width: 480px; height: auto; overflow: visible; }
+.side { display: grid; row-gap: 16px; align-content: start; padding-top: 98px; }
+.side.left { grid-area: left; } .side.right { grid-area: right; }
+.side label { display: block; }
+.side span { display: block; height: 20px; margin-bottom: 4px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.side b { font-weight: 500; }
+.side i { font-style: normal; color: var(--second); }
+body:not([data-state=on]) .hero { grid-template: "start pad" auto / 1fr 480px; align-items: center; }
+.start { grid-area: start; }
+.steps { margin: 12px 0 24px; padding-left: 20px; color: var(--second); }
+.steps li + li { margin-top: 8px; }
+.problem { color: var(--bad); margin-top: 20px; }
+
+.body { fill: url(#plastic); stroke: #ffffff1f; }
+.part.shoulder { fill: #2c2d31; }
+.part { fill: #3f4046; stroke: transparent; stroke-width: 2; transition: stroke .16s var(--ease), fill .16s var(--ease); }
+.cap { fill: #2a2b2f; }
+.glass { fill: #17181a; stroke: #ffffff1f; transition: opacity .16s var(--ease), stroke .16s var(--ease); }
+.ring { fill: #1b1c1f; stroke: #5c5d64; stroke-width: 3; transition: stroke .3s var(--ease); }
+.paddle rect { fill: #17181a; stroke: #85868d; stroke-dasharray: 3 3; transition: fill .16s var(--ease), stroke .16s var(--ease); }
+.pad text { font: 500 11px system-ui, "Segoe UI", sans-serif; fill: #d5d6da; text-anchor: middle; dominant-baseline: central; }
+.lead { stroke: var(--edge); transition: stroke .16s var(--ease); }
+body:not([data-state=on]) .lead { display: none; }
+.pointer { fill: none; transition: fill .16s var(--ease); }
+[data-state=on] .ring.of-left { stroke: var(--left); } [data-state=on] .ring.of-right { stroke: var(--right); }
+.of-left { --side: #4cb9ea; --edge-side: var(--left); } .of-right { --side: #ff7b64; --edge-side: var(--right); }
+.set rect { fill: var(--side); stroke: var(--side); stroke-dasharray: none; }
+.set text { fill: #17181a; }
+.set .lead { stroke: var(--edge-side); }
+.by-left { stroke: #4cb9ea; } .by-right { stroke: #ff7b64; }
+.touch-off { opacity: .35; }
+[data-state=on] .glass.of-right:not(.touch-off) { stroke: var(--side); }
+[data-state=on] .glass:not(.touch-off) + .pointer { fill: #ff7b64; }
+
+.cards { display: grid; grid-template: "switches tunes" auto "holds tunes" 1fr / 360px 1fr; gap: 16px; margin-top: 16px; }
+.switches { grid-area: switches; } .tunes { grid-area: tunes; display: flex; flex-direction: column; justify-content: space-between; } .holds { grid-area: holds; }
+body:not([data-state=on]) .holds { grid-column: 1 / -1; grid-row: 1; }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 40px; cursor: pointer; }
+.switch:first-of-type { margin-top: 8px; }
+.switch input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--off); position: relative; flex: none; cursor: pointer; transition: background-color .14s var(--ease); }
+.switch input::before { content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); transition: transform .14s var(--ease); }
+.switch input:checked { background: var(--fill); }
+.switch input:checked::before { transform: translateX(16px); }
+.switch .quiet { display: block; }
+
+.tune { display: grid; grid-template-columns: 1fr 184px auto; align-items: center; gap: 12px; margin-top: 12px; }
+.loud { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; border: 0; margin: 20px 0 0; padding: 20px 0 0; border-top: 1px solid var(--line); }
+.loud legend { float: left; padding: 0; }
+.loud div { display: flex; gap: 20px; }
+.loud label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.loud input { width: 16px; height: 16px; margin: 0; accent-color: var(--fill); }
+.tunes > .quiet { margin-top: 12px; }
+
+dl { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; margin: 16px 0 0; }
+dt { white-space: nowrap; color: var(--muted); } dd { margin: 0; }
+kbd { display: inline-block; min-width: 24px; text-align: center; font: inherit; font-size: 13px; line-height: 20px; color: var(--text); border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 4px; background: var(--raised); padding: 0 6px; }
+
+.save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; background: var(--page); padding: 16px 0; }
+.save.idle { position: static; }
+.save p { flex: 1; }
+.save .bad { color: var(--bad); }
+footer { margin-top: 16px; }
+[data-state=on] footer { margin-top: 0; }
+
+@media (max-width: 1039px) {
+  main { padding: 24px 16px; max-width: 640px; }
+  .lead { display: none; }
+  [data-state=on] .hero { grid-template: "words words" auto "pad pad" auto "left right" auto / 1fr 1fr; gap: 16px; }
+  body:not([data-state=on]) .hero { grid-template: "pad" auto "start" auto / 1fr; gap: 24px; }
+  .pad { justify-self: center; }
+  .side { padding-top: 0; min-width: 0; }
+  .cards { grid-template: "switches" auto "tunes" auto "holds" auto / 1fr; }
+}
+@media (max-width: 520px) {
+  h1 { font-size: 26px; line-height: 32px; }
+  section { padding: 20px 16px; }
+  .side i { display: none; }
+  .pad text { font-size: 15px; }
+  .tune { grid-template-columns: 1fr auto; gap: 4px 8px; margin-top: 16px; }
+  .tune label { grid-column: 1 / -1; }
+  .save p { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-state="off">
+<main>
+<form id="form">
+  <header>
+    <div>
+      <h1 data-t="title"></h1>
+      <p class="status" aria-live="polite"><span class="led"></span><span><span id="state"></span><span id="battery" hidden></span></span></p>
+    </div>
+    <button class="link" id="language" type="button"></button>
+  </header>
+
+  <section class="hero">
+    <div class="start">
+      <h2 data-t="begin"></h2>
+      <ol class="steps" id="steps">
+        <li data-t="step1"></li>
+        <li data-t="step2"></li>
+        <li data-t="step3"></li>
+      </ol>
+      <button class="main" id="connect" type="button" data-t="connect"></button>
+      <p class="problem" id="problem" role="alert" hidden></p>
+    </div>
+    <div class="words live">
+      <h2 data-t="backs"></h2>
+      <p class="quiet" data-t="backsNote"></p>
+    </div>
+    <div class="side left live">
+      <label><span><b>L4</b> <i data-t="upper"></i></span><select id="job0"></select></label>
+      <label><span><b>L5</b> <i data-t="lower"></i></span><select id="job2"></select></label>
+    </div>
+    <!-- Drawn for this page. The numbers in data-key are those of the lists: what a back button repeats lights up -->
+    <svg class="pad" viewBox="0 8 480 304" width="480" height="304" role="img" aria-labelledby="padTitle">
+      <title id="padTitle" data-t="drawing"></title>
+      <defs><linearGradient id="plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34353a"/><stop offset="1" stop-color="#242529"/></linearGradient></defs>
+      <path class="part shoulder" data-key="7" d="M94 48C98 30 114 24 140 23 150 23 154 27 154 35V46Z"/>
+      <path class="part shoulder" data-key="8" d="M386 48C382 30 366 24 340 23 330 23 326 27 326 35V46Z"/>
+      <path class="part" data-key="5" d="M68 72C76 48 102 37 152 36 163 36 169 40 169 47L110 62Z"/>
+      <path class="part" data-key="6" d="M412 72C404 48 378 37 328 36 317 36 311 40 311 47L370 62Z"/>
+      <path class="body" d="M104 50C150 40 330 40 376 50 406 57 422 84 432 122 446 174 456 222 451 260 447 290 426 304 406 302 386 300 380 276 366 258 357 247 345 244 328 244H152C135 244 123 247 114 258 100 276 94 300 74 302 54 304 33 290 29 260 24 222 34 174 48 122 58 84 74 57 104 50Z"/>
+      <g>
+        <rect class="part" data-key="13" x="95" y="70" width="18" height="24" rx="4"/><rect class="part" data-key="14" x="95" y="102" width="18" height="24" rx="4"/>
+        <rect class="part" data-key="15" x="76" y="89" width="24" height="18" rx="4"/><rect class="part" data-key="16" x="108" y="89" width="24" height="18" rx="4"/>
+      </g>
+      <rect class="part" data-key="9" x="150" y="68" width="24" height="10" rx="5"/><rect class="part" data-key="10" x="306" y="68" width="24" height="10" rx="5"/>
+      <circle class="part" data-key="17" cx="240" cy="92" r="11"/>
+      <circle class="part" data-key="4" cx="376" cy="77" r="11"/><text x="376" y="77">Y</text>
+      <circle class="part" data-key="3" cx="355" cy="98" r="11"/><text x="355" y="98">X</text>
+      <circle class="part" data-key="2" cx="397" cy="98" r="11"/><text x="397" y="98">B</text>
+      <circle class="part" data-key="1" cx="376" cy="119" r="11"/><text x="376" y="119">A</text>
+      <circle class="ring of-left" cx="180" cy="126" r="26"/><circle class="part cap" data-key="11" cx="180" cy="126" r="17"/>
+      <circle class="ring of-right" cx="300" cy="126" r="26"/><circle class="part cap" data-key="12" cx="300" cy="126" r="17"/>
+      <rect class="glass" x="126" y="164" width="66" height="66" rx="12" transform="rotate(9 159 197)"/>
+      <rect class="glass of-right" id="touch" x="288" y="164" width="66" height="66" rx="12" transform="rotate(-9 321 197)"/><path class="pointer" d="M314 184V208L320 202.500 324 211 328 209 324 200.500H332Z"/>
+      <rect class="part" data-key="18" x="226" y="190" width="28" height="13" rx="6.500"/><g fill="#d5d6da"><circle cx="234" cy="196.500" r="1.500"/><circle cx="240" cy="196.500" r="1.500"/><circle cx="246" cy="196.500" r="1.500"/></g>
+      <g class="paddle of-left" id="paddle0"><path class="lead" d="M-24 150H56"/><rect x="56" y="130" width="28" height="40" rx="8" transform="rotate(9 70 150)"/><text x="70" y="150">L4</text></g>
+      <g class="paddle of-left" id="paddle2"><path class="lead" d="M-24 230H48"/><rect x="47" y="210" width="28" height="40" rx="8" transform="rotate(5 61 230)"/><text x="61" y="230">L5</text></g>
+      <g class="paddle of-right" id="paddle1"><path class="lead" d="M504 150H424"/><rect x="396" y="130" width="28" height="40" rx="8" transform="rotate(-9 410 150)"/><text x="410" y="150">R4</text></g>
+      <g class="paddle of-right" id="paddle3"><path class="lead" d="M504 230H432"/><rect x="405" y="210" width="28" height="40" rx="8" transform="rotate(-5 419 230)"/><text x="419" y="230">R5</text></g>
+    </svg>
+    <div class="side right live">
+      <label><span><b>R4</b> <i data-t="upper"></i></span><select id="job1"></select></label>
+      <label><span><b>R5</b> <i data-t="lower"></i></span><select id="job3"></select></label>
+    </div>
+  </section>
+
+  <div class="cards">
+    <section class="switches live">
+      <h2 data-t="switches"></h2>
+      <label class="switch"><span data-t="gyro"></span><input type="checkbox" id="on1"></label>
+      <label class="switch"><span data-t="rumble"></span><input type="checkbox" id="on2"></label>
+      <label class="switch"><span><span data-t="mouse"></span><span class="quiet" data-t="mouseNote"></span></span><input type="checkbox" id="on4"></label>
+    </section>
+
+    <section class="tunes live" id="tunes">
+      <h2 data-t="tunes"></h2>
+      <div class="tune"><label for="tune0" data-t="pair"></label><select id="tune0"></select><button type="button" data-play="0" data-t="play"></button></div>
+      <div class="tune"><label for="tune1" data-t="pro"></label><select id="tune1"></select><button type="button" data-play="1" data-t="play"></button></div>
+      <div class="tune"><label for="tune2" data-t="goodbye"></label><select id="tune2"></select><button type="button" data-play="2" data-t="play"></button></div>
+      <div class="tune"><label for="tune4" data-t="search"></label><select id="tune4"></select><button type="button" data-play="4" data-t="play"></button></div>
+      <fieldset class="loud">
+        <legend data-t="loudness"></legend>
+        <div>
+          <label><input type="radio" name="loud" value="1"><span data-t="quiet"></span></label>
+          <label><input type="radio" name="loud" value="0"><span data-t="usual"></span></label>
+          <label><input type="radio" name="loud" value="2"><span data-t="loud"></span></label>
+        </div>
+      </fieldset>
+      <p class="quiet" data-t="tunesNote"></p>
+    </section>
+
+    <section class="holds">
+      <h2 data-t="holds"></h2>
+      <p class="quiet" data-t="holdsNote"></p>
+      <dl>
+        <dt><kbd>Steam</kbd> + <kbd>Y</kbd></dt><dd data-t="holdOff"></dd>
+        <dt><kbd>L4</kbd> + <kbd>...</kbd></dt><dd data-t="holdMode"></dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="save live">
+    <p class="quiet" id="saved" aria-live="polite"></p>
+    <button type="button" id="undo" data-t="undo"></button>
+    <button type="submit" class="main" id="save" data-t="save"></button>
+  </div>
+  <footer class="quiet" data-t="privacy"></footer>
+</form>
+</main>
+
+<script id="protocol">
+"use strict";
+// The same as src/usb/usbd/switch_pro/switch_setup.h of the firmware
+const SIGN = [0xA2, 0x53, 0x43, 0x32];
+const REPORT_TO = 1, REPORT_FROM = 5, REPORT_LEN = 63, VERSION = 1;
+const ASK = 1, SAVE = 2, PLAY = 3;
+const HAS_TUNES = 1, HAS_PRO = 2;
+const NO_TUNE = 15, TUNES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14];  // 11 is the signal of the battery
+const AT_FIRST = [1, 2, NO_TUNE, 0, 12];  // pair, Pro Controller, switching off, loudness, search
+
+function command(what, data = []) {
+  const report = new Uint8Array(REPORT_LEN);
+  report.set([...SIGN, what, ...data]);
+  return report;
+}
+
+function answer(bytes) {
+  if (bytes.length < 15 || SIGN.some((b, i) => bytes[i] !== b)) return null;
+  const back = bytes[7] | bytes[8] << 8 | bytes[9] << 16;
+  const tunes = AT_FIRST.map((first, i) => {
+    const v = bytes[10 + (i >> 1)] >> (i % 2 * 4) & 15;
+    if (i === 3) return v < 3 ? v : 0;
+    return v === NO_TUNE || TUNES.includes(v) ? v : first;
+  });
+  return {
+    what: bytes[4], version: bytes[5], has: bytes[6],
+    settings: {
+      jobs: [0, 5, 10, 15].map(at => { const v = back >> at & 31; return v <= 18 ? v : 0; }),
+      off: back >> 20 <= 7 ? back >> 20 : 0,
+      tunes,
+    },
+    battery: { state: bytes[13], level: bytes[14] },
+  };
+}
+
+function packed(s) {
+  const back = s.jobs.reduce((sum, job, i) => sum | job << 5 * i, s.off << 20);
+  const t = s.tunes;
+  return [back & 255, back >> 8 & 255, back >> 16 & 255, t[0] | t[1] << 4, t[2] | t[3] << 4, t[4]];
+}
+
+const same = (a, b) => packed(a).join() === packed(b).join();
+</script>
+
+<script>
+"use strict";
+const NAMES = {
+  en: {
+    title: "Steam Controller on a Switch 2", other: "По-русски", connect: "Connect",
+    off: "The board is not connected", waiting: "Asking the board", on: "The board is connected", begin: "Settings are in the board",
+    step1: "Connect the board to this computer with a cable, with the Puck in it",
+    step2: "Press Connect", step3: "Choose “Joy-Con 2 (R)” in the list: that is the board",
+    switches: "On or off", gyro: "Gyro", rumble: "Vibration", mouse: "Right trackpad",
+    mouseNote: "Mouse in the Joy-Con 2 mode, camera in the Pro Controller mode",
+    backs: "Back buttons", backsNote: "Each one repeats a button of the console. The drawing shows where that one is",
+    upper: "upper", lower: "lower", drawing: "Steam Controller from the front, the back buttons shown through the grips",
+    jobs: ["Nothing", "B, lower", "A, right", "Y, left", "X, upper", "L", "R", "ZL", "ZR", "−", "+", "Left stick, pressed", "Right stick, pressed",
+           "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture"],
+    tunes: "Tunes", pair: "Ready as Joy-Con 2", pro: "Ready as Pro Controller", goodbye: "Switching off", search: "The console searches for it",
+    play: "Play", loudness: "Loudness", quiet: "quiet", usual: "usual", loud: "loud",
+    tunesNote: "Without vibration only the one for the search plays. That one is always loud",
+    noTune: "None", tuneNames: { 1: "Two notes", 2: "Three notes", 3: "Rocket", 4: "Korobeiniki", 5: "Mountain King", 6: "Cavalry", 7: "Robot",
+      8: "Heart", 9: "Fate", 10: "Good night", 12: "Doorbell", 13: "Cuckoo", 14: "Chimes" },
+    undo: "Undo", save: "Save", changed: "Not saved yet", saving: "Saving", saved: "Saved on the board", nothing: "",
+    holds: "On the controller itself", holdsNote: "Hold both buttons for a whole second",
+    holdOff: "Switch off. The Steam button switches it on again",
+    holdMode: "Change the mode. Press L4 first",
+    privacy: "This page sends nothing to the internet. It only talks to the board over the cable",
+    battery: n => `, the controller has ${n} %`, charging: n => `, the controller has ${n} % and is charging`,
+    noController: ". The controller is off, the Steam button switches it on",
+    noBrowser: "This browser cannot talk to the board. Open the page in Chrome or Edge on a computer.",
+    proMode: "The board is in the Pro Controller mode, which has no settings. On the controller hold L4 and then “...”, both for a second. When the board is back, press Connect again.",
+    silent: "The board does not answer. Its firmware is probably older than beta 2.",
+    newer: "The firmware of the board is newer than this page. Reload the page.",
+    failed: "The board could not be opened. Unplug it, plug it in again and press Connect.",
+    notSaved: "The board did not answer. Nothing has been saved.",
+  },
+  ru: {
+    title: "Steam Controller на Switch 2", other: "In English", connect: "Подключить",
+    off: "Плата не подключена", waiting: "Спрашиваю плату", on: "Плата подключена", begin: "Настройки хранит плата",
+    step1: "Подключи плату к этому компьютеру кабелем, Puck должен быть в ней",
+    step2: "Нажми «Подключить»", step3: "Выбери в списке «Joy-Con 2 (R)»: это и есть плата",
+    switches: "Включить или выключить", gyro: "Гироскоп", rumble: "Вибрация", mouse: "Правая площадка",
+    mouseNote: "Мышь в режиме Joy-Con 2, камера в режиме Pro Controller",
+    backs: "Задние кнопки", backsNote: "Каждая повторяет кнопку приставки. На рисунке видно, где эта кнопка",
+    upper: "верхняя", lower: "нижняя", drawing: "Steam Controller спереди, задние кнопки видны сквозь рукоятки",
+    jobs: ["Ничего", "B, нижняя", "A, правая", "Y, левая", "X, верхняя", "L", "R", "ZL", "ZR", "−", "+", "Нажатие левого стика", "Нажатие правого стика",
+           "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана"],
+    tunes: "Мелодии", pair: "Включился как Joy-Con 2", pro: "Включился как Pro Controller", goodbye: "Выключается", search: "Приставка его ищет",
+    play: "Послушать", loudness: "Громкость", quiet: "тихо", usual: "обычно", loud: "громко",
+    tunesNote: "Если вибрация выключена, играет только мелодия поиска. Она всегда громкая",
+    noTune: "Без мелодии", tuneNames: { 1: "Две ноты", 2: "Три ноты", 3: "Ракета", 4: "Коробейники", 5: "Горный король", 6: "Кавалерия", 7: "Робот",
+      8: "Сердце", 9: "Судьба", 10: "Спокойной ночи", 12: "Звонок", 13: "Кукушка", 14: "Колокольчики" },
+    undo: "Отменить", save: "Сохранить", changed: "Ещё не сохранено", saving: "Сохраняю", saved: "Сохранено в плате", nothing: "",
+    holds: "На самом контроллере", holdsNote: "Держи обе кнопки целую секунду",
+    holdOff: "Выключить. Включает его кнопка Steam",
+    holdMode: "Сменить режим. Сначала зажми L4",
+    privacy: "Страница ничего не отправляет в интернет. Она говорит только с платой по кабелю",
+    battery: n => `, заряд контроллера ${n} %`, charging: n => `, заряд контроллера ${n} %, заряжается`,
+    noController: ". Контроллер выключен, включи его кнопкой Steam",
+    noBrowser: "Этот браузер не умеет говорить с платой. Открой страницу в Chrome или Edge на компьютере.",
+    proMode: "Плата сейчас в режиме Pro Controller, в нём настроек нет. На контроллере зажми L4, потом «...», и держи обе секунду. Когда плата вернётся, нажми «Подключить» ещё раз.",
+    silent: "Плата не отвечает. Наверное, прошивка в ней старше, чем бета 2.",
+    newer: "Прошивка в плате новее этой страницы. Обнови страницу.",
+    failed: "Не получилось открыть плату. Отключи её, подключи снова и нажми «Подключить».",
+    notSaved: "Плата не ответила. Ничего не сохранено.",
+  },
+};
+
+const $ = id => document.getElementById(id);
+const NINTENDO = 0x057E, JOYCON = 0x2066, PRO = 0x2009;
+let language = navigator.language.startsWith("ru") ? "ru" : "en";
+let T, board = null, now = null, waiting = null, chain = Promise.resolve();
+let state = "off", problem = "", message = "nothing", battery = null;
+
+// ---- What is on the page
+
+function fill(select, options) {
+  const value = select.value;
+  select.replaceChildren(...options.map(([v, text]) => new Option(text, v)));
+  if (value) select.value = value;
+}
+
+function translate() {
+  T = NAMES[language];
+  document.documentElement.lang = language;
+  document.title = T.title;
+  for (const e of document.querySelectorAll("[data-t]")) e.textContent = T[e.dataset.t];
+  $("language").textContent = T.other;
+  for (let i = 0; i < 4; i++) fill($("job" + i), T.jobs.map((text, v) => [v, text]));
+  for (const i of [0, 1, 2, 4]) fill($("tune" + i), [[NO_TUNE, T.noTune], ...TUNES.map(v => [v, T.tuneNames[v]])]);
+  show();
+}
+
+function chosen() {
+  const tunes = now.tunes.slice();
+  for (const i of [0, 1, 2, 4]) tunes[i] = +$("tune" + i).value;
+  tunes[3] = +document.querySelector("[name=loud]:checked").value;
+  return {
+    jobs: [0, 1, 2, 3].map(i => +$("job" + i).value),
+    off: [1, 2, 4].reduce((sum, bit) => sum | ($("on" + bit).checked ? 0 : bit), 0),
+    tunes,
+  };
+}
+
+function choose(s) {
+  s.jobs.forEach((job, i) => { $("job" + i).value = job; });
+  for (const bit of [1, 2, 4]) $("on" + bit).checked = !(s.off & bit);
+  for (const i of [0, 1, 2, 4]) $("tune" + i).value = s.tunes[i];
+  document.querySelector(`[name=loud][value="${s.tunes[3]}"]`).checked = true;
+}
+
+function show() {
+  $("state").textContent = T[state];
+  document.body.dataset.state = state;
+  $("connect").disabled = state === "waiting";
+  $("connect").hidden = $("steps").hidden = !navigator.hid;
+  $("problem").hidden = !problem;
+  $("problem").textContent = problem ? T[problem] : "";
+  $("battery").hidden = !battery;
+  const heard = battery && battery.level > 0;
+  if (battery) $("battery").textContent = heard ? T[battery.state === 2 ? "charging" : "battery"](battery.level) : T.noController;
+  const changed = state === "on" && !same(chosen(), now);
+  if (changed && message === "saved") message = "changed";
+  if (message !== "saving" && message !== "saved" && message !== "notSaved") message = changed ? "changed" : "nothing";
+  $("saved").textContent = T[message];
+  $("saved").classList.toggle("bad", message === "notSaved");
+  $("saved").parentElement.classList.toggle("idle", message === "nothing");  // else it stays in sight
+  $("save").disabled = $("undo").disabled = !changed || message === "saving";
+  for (const b of document.querySelectorAll("[data-play]")) b.disabled = !heard || +$("tune" + b.dataset.play).value === NO_TUNE;
+  draw();
+}
+
+function draw() {  // blue is the left half, red the right one, as on the Joy-Con 2
+  const jobs = [0, 1, 2, 3].map(i => state === "on" ? +$("job" + i).value : 0);
+  jobs.forEach((job, i) => $("paddle" + i).classList.toggle("set", job > 0));
+  for (const part of document.querySelectorAll("[data-key]")) {
+    const by = jobs.indexOf(+part.dataset.key);
+    part.classList.toggle("by-left", by === 0 || by === 2);
+    part.classList.toggle("by-right", by === 1 || by === 3);
+  }
+  $("touch").classList.toggle("touch-off", state === "on" && !$("on4").checked);
+}
+
+// ---- The board
+
+function heard(event) {
+  if (event.reportId !== REPORT_FROM || !waiting) return;
+  const a = answer(new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength));
+  if (a && a.what === waiting.what) waiting.done(a);
+}
+
+// One question at a time. null: no answer
+function talk(what, data) {
+  const turn = chain.then(async () => {
+    for (let attempt = 0; attempt < 3 && board; attempt++) {
+      const reply = new Promise(done => {
+        waiting = { what, done };
+        setTimeout(() => done(null), 500);
+      });
+      try { await board.sendReport(REPORT_TO, command(what, data)); } catch { return null; }
+      const a = await reply;
+      waiting = null;
+      if (a) return a;
+    }
+    return null;
+  });
+  chain = turn.catch(() => null);
+  return turn;
+}
+
+function gone(why = "") {
+  board = null; now = null; battery = null; state = "off"; problem = why; message = "nothing";
+  show();
+}
+
+async function open(device) {
+  if (board) return;
+  if (device.productId === PRO) return gone("proMode");
+  board = device;
+  state = "waiting"; problem = "";
+  show();
+  try {
+    if (!device.opened) await device.open();
+  } catch { return board === device && gone("failed"); }
+  device.oninputreport = heard;
+  const a = await talk(ASK);
+  if (board !== device) return;  // unplugged in the meantime
+  if (!a || a.version !== VERSION) {
+    device.oninputreport = null;
+    device.close().catch(() => {});
+    return gone(a ? "newer" : "silent");
+  }
+  now = a.settings; battery = a.battery; state = "on";
+  $("tunes").hidden = !(a.has & HAS_TUNES);
+  choose(now);
+  show();
+}
+
+async function save(event) {
+  event.preventDefault();
+  const wanted = chosen();
+  message = "saving";
+  show();
+  const a = await talk(SAVE, packed(wanted));
+  if (state !== "on") return;
+  if (a) now = a.settings;
+  message = a && same(now, wanted) ? "saved" : "notSaved";
+  show();
+}
+
+async function look() {  // the battery, and whether the controller is there
+  if (state !== "on" || document.hidden || message === "saving") return;
+  const a = await talk(ASK);
+  if (a && state === "on") { battery = a.battery; show(); }
+}
+
+$("connect").onclick = async () => {
+  const filters = [JOYCON, PRO].map(productId => ({ vendorId: NINTENDO, productId }));
+  const [device] = await navigator.hid.requestDevice({ filters }).catch(() => []);
+  if (device) open(device);
+};
+$("form").onsubmit = save;
+$("form").onchange = () => { message = "nothing"; show(); };
+$("undo").onclick = () => { choose(now); message = "nothing"; show(); };
+$("language").onclick = () => { language = language === "ru" ? "en" : "ru"; translate(); };
+for (const b of document.querySelectorAll("[data-play]")) {
+  b.onclick = () => talk(PLAY, [+$("tune" + b.dataset.play).value, b.dataset.play === "4" ? 2 : chosen().tunes[3]]);
+}
+
+translate();
+if (navigator.hid) {
+  const ours = d => d.vendorId === NINTENDO && d.productId === JOYCON;
+  navigator.hid.addEventListener("connect", e => { if (ours(e.device)) open(e.device); });
+  navigator.hid.addEventListener("disconnect", e => { if (e.device === board) gone(); });
+  navigator.hid.getDevices().then(all => { const d = all.find(ours); if (d) open(d); });
+  setInterval(look, 5000);
+} else {
+  problem = "noBrowser";
+  show();
+}
+</script>
+</body>
+</html>
