@@ -10,8 +10,8 @@ or a **Switch Pro Controller**. Two buttons change between them. Everything else
 [a page in the browser](https://raven632.github.io/steam-controller-switch2/).
 
 **This is a beta by hobbyists.** Buttons, sticks, gyro, vibration and the mouse have been played on a real
-Switch 2 with earlier builds. This very file has been checked at a PC and not on a console yet. The
-project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
+Switch 2. As a Pro Controller this file works well there. The pair of Joy-Con 2 can drop out during a
+game, see below. The project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
 
 ## What you need
 
@@ -64,6 +64,9 @@ It also shows live what you press, how you hold the controller and what the cons
 
 ## What does not work
 
+- The pair of Joy-Con 2 stopped in the middle of a game on a Switch 2, and once after the console's own Joy-Con
+  had been attached. Pull the board out and plug it in again, or use the Pro Controller mode. We are looking
+  for the cause.
 - Waking the console: not as a Pro Controller, and not known yet as a pair.
 - Changing modes, switching the controller off, the settings and the gyro reset have only been tried at a
   PC so far.
