@@ -241,7 +241,7 @@ footer { margin-top: 16px; }
 
   <section class="view">
     <div class="sees live">
-      <div class="named"><h2 id="sees"></h2><button class="link" id="front" type="button" data-t="front"></button></div>
+      <div class="named"><h2 id="sees"></h2><button class="link" id="center" type="button" data-t="center"></button></div>
       <p class="quiet" id="says"></p>
       <div class="scene" id="pair" role="img" aria-label="Joy-Con 2">
         <div class="solid" style="--at: 50% 53%">
@@ -289,7 +289,7 @@ footer { margin-top: 16px; }
     <div class="options">
       <div class="live">
         <h2 data-t="switches"></h2>
-        <label class="switch"><span data-t="gyro"></span><input type="checkbox" id="on1"></label>
+        <label class="switch"><span><span data-t="gyro"></span><span class="quiet" id="centerNote"></span></span><input type="checkbox" id="on1"></label>
         <label class="switch"><span data-t="rumble"></span><input type="checkbox" id="on2"></label>
         <label class="switch"><span><span data-t="mouse"></span><span class="quiet" data-t="mouseNote"></span></span><input type="checkbox" id="on4"></label>
       </div>
@@ -338,8 +338,9 @@ footer { margin-top: 16px; }
 const SIGN = [0xA2, 0x53, 0x43, 0x32];
 const JOYCON = 0x2066, PRO = 0x2009;  // the two modes of the board
 const REPORT_TO = 1, REPORT_FROM = { [JOYCON]: 5, [PRO]: 0x81 }, REPORT_LEN = 63, VERSION = 1;
-const ASK = 1, SAVE = 2, PLAY = 3;
+const ASK = 1, SAVE = 2, PLAY = 3, CENTER = 4;
 const HAS_TUNES = 1, HAS_LIVE = 4;
+const TO_CENTER = 19;  // the job of a back button that is no button of the console
 const NO_TUNE = 15, TUNES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14];  // 11 is the signal of the battery
 const AT_FIRST = [1, 2, NO_TUNE, 0, 12];  // pair, Pro Controller, switching off, loudness, search
 
@@ -360,7 +361,7 @@ function answer(bytes) {
   return {
     what: bytes[4], version: bytes[5], has: bytes[6],
     settings: {
-      jobs: [0, 5, 10, 15].map(at => { const v = back >> at & 31; return v <= 18 ? v : 0; }),
+      jobs: [0, 5, 10, 15].map(at => { const v = back >> at & 31; return v <= TO_CENTER ? v : 0; }),
       off: back >> 20 <= 7 ? back >> 20 : 0,
       tunes,
     },
@@ -400,12 +401,14 @@ const NAMES = {
     step1: "Connect the board to this computer with a cable, with the Puck in it",
     step2: "Press Connect", step3: "Choose “Joy-Con 2 (R)” or “Joypad (Switch Pro)” in the list: that is the board",
     switches: "On or off", gyro: "Gyro", rumble: "Vibration", mouse: "Right trackpad",
+    centerFree: "Any back button can reset it",
+    centerBy: keys => `Reset with ${keys}. A short press: back to the center. Hold it, sit comfortably, let go: the aim stays where it was`,
     mouseNote: "Mouse in the Joy-Con 2 mode, camera in the Pro Controller mode",
-    backs: "Back buttons", backsNote: "Each one repeats a button of the console",
+    backs: "Back buttons", backsNote: "Each one repeats a button of the console or resets the gyro",
     upper: "upper", lower: "lower", drawing: "Steam Controller from the front, the back buttons shown through the grips",
     jobs: ["Nothing", "B, lower", "A, right", "Y, left", "X, upper", "L", "R", "ZL", "ZR", "−", "+", "Left stick, pressed", "Right stick, pressed",
-           "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture"],
-    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", front: "Straighten", frontNote: "Hold the controller in front of you and press this: the drawing faces you again", asleep: "The controller is off",
+           "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Home", "Capture", "Gyro reset"],
+    seesPair: "The console sees Joy-Con 2", seesPro: "The console sees a Pro Controller", press: "Press something on the controller", center: "Reset gyro", centerTitle: "However the controller is held now, that is straight ahead", asleep: "The controller is off",
     tunes: "Tunes", pair: "Ready as Joy-Con 2", pro: "Ready as Pro Controller", goodbye: "Switching off", search: "The console searches for it",
     play: "Play", loudness: "Loudness", quiet: "quiet", usual: "usual", loud: "loud",
     tunesNote: "Without vibration only the one for the search plays. That one is always loud",
@@ -432,12 +435,14 @@ const NAMES = {
     step1: "Подключи плату к этому компьютеру кабелем, Puck должен быть в ней",
     step2: "Нажми «Подключить»", step3: "Выбери в списке «Joy-Con 2 (R)» или «Joypad (Switch Pro)»: это и есть плата",
     switches: "Включить или выключить", gyro: "Гироскоп", rumble: "Вибрация", mouse: "Правая площадка",
+    centerFree: "Сброс можно поставить на любую заднюю кнопку",
+    centerBy: keys => `Сброс на ${keys}. Коротко нажать: вернуться в центр. Зажать, сесть удобно, отпустить: прицел останется на месте`,
     mouseNote: "Мышь в режиме Joy-Con 2, камера в режиме Pro Controller",
-    backs: "Задние кнопки", backsNote: "Каждая повторяет кнопку приставки",
+    backs: "Задние кнопки", backsNote: "Каждая повторяет кнопку приставки или сбрасывает гироскоп",
     upper: "верхняя", lower: "нижняя", drawing: "Steam Controller спереди, задние кнопки видны сквозь рукоятки",
     jobs: ["Ничего", "B, нижняя", "A, правая", "Y, левая", "X, верхняя", "L", "R", "ZL", "ZR", "−", "+", "Нажатие левого стика", "Нажатие правого стика",
-           "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана"],
-    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", front: "Выровнять", frontNote: "Держи контроллер перед собой и нажми: рисунок снова повернётся прямо", asleep: "Контроллер выключен",
+           "Крестовина вверх", "Крестовина вниз", "Крестовина влево", "Крестовина вправо", "Home", "Снимок экрана", "Сброс гироскопа"],
+    seesPair: "Приставка видит Joy-Con 2", seesPro: "Приставка видит Pro Controller", press: "Нажми что-нибудь на контроллере", center: "Сбросить гироскоп", centerTitle: "Как контроллер сейчас в руках, так и будет прямо", asleep: "Контроллер выключен",
     tunes: "Мелодии", pair: "Включился как Joy-Con 2", pro: "Включился как Pro Controller", goodbye: "Выключается", search: "Приставка его ищет",
     play: "Послушать", loudness: "Громкость", quiet: "тихо", usual: "обычно", loud: "громко",
     tunesNote: "Если вибрация выключена, играет только мелодия поиска. Она всегда громкая",
@@ -480,7 +485,7 @@ function translate() {
   document.title = T.title;
   for (const e of document.querySelectorAll("[data-t]")) e.textContent = T[e.dataset.t];
   $("language").textContent = T.other;
-  $("front").title = T.frontNote;
+  $("center").title = T.centerTitle;
   for (let i = 0; i < 4; i++) fill($("job" + i), T.jobs.map((text, v) => [v, text]));
   for (const i of [0, 1, 2, 4]) fill($("tune" + i), [[NO_TUNE, T.noTune], ...TUNES.map(v => [v, T.tuneNames[v]])]);
   show();
@@ -555,7 +560,7 @@ const parts = [...document.querySelectorAll("[data-key]")].map(e => ({ e, key: +
 for (const { e, key } of parts) e.classList.add(LEFT.includes(key) ? "of-left" : "of-right");
 const caps = [...document.querySelectorAll("[data-stick]")].map(e => ({ e, at: +e.dataset.stick, seen: !e.closest("#steam") }));
 const solids = [...document.querySelectorAll(".solid")];
-const PADDLES = [20, 21, 24, 25];  // their bits: L4, R4, L5, R5
+const PADDLES = [20, 21, 24, 25], KEYS = ["L4", "R4", "L5", "R5"];  // their bits and names
 
 function draw() {
   const jobs = [0, 1, 2, 3].map(i => state === "on" ? +$("job" + i).value : 0);
@@ -565,19 +570,19 @@ function draw() {
     e.classList.toggle("by-left", by === 0 || by === 2);
     e.classList.toggle("by-right", by === 1 || by === 3);
   }
+  const keys = KEYS.filter((_, i) => jobs[i] === TO_CENTER).join(", ");
+  $("centerNote").textContent = keys ? T.centerBy(keys) : T.centerFree;
   const mouse = state !== "on" || $("on4").checked;
   $("pad1").classList.toggle("touch-off", !mouse);
   $("mouse").style.visibility = mouse ? "" : "hidden";
 }
 
-// The drawing turns as the controller does. The page looks at it from above, as the person who holds it:
-// lifted 40 degrees from a table it faces the reader. Where the front is nobody knows, so it is where
-// the controller points first, or when it is asked for
-const FROM_ABOVE = 40 * Math.PI / 180;
-let front = null;
+// The drawing turns as the console is told. The page looks at it from above, as the person who holds it:
+// lifted 40 degrees from a table it faces the reader. The board says what is straight ahead: where the
+// controller pointed first, or when the gyroscope was reset
+const FROM_ABOVE = 40 * Math.PI / 180, UP = Math.sin(FROM_ABOVE), ALONG = Math.cos(FROM_ABOVE);
 function turn(pose) {
   if (!pose) {
-    front = null;
     for (const e of solids) e.style.transform = "none";
     return;
   }
@@ -588,11 +593,9 @@ function turn(pose) {
     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
   ];
-  if (front === null) front = Math.hypot(r[0][0], r[1][0]) > .3 ? Math.atan2(r[1][0], r[0][0]) : Math.atan2(-r[0][1], r[1][1]);
-  const c = Math.cos(front), s = Math.sin(front), up = Math.sin(FROM_ABOVE), along = Math.cos(FROM_ABOVE);
   const columns = [0, 1, 2].map(k => {
-    const right = c * r[0][k] + s * r[1][k], away = c * r[1][k] - s * r[0][k], high = r[2][k];
-    const seen = [right, -(along * away + up * high), along * high - up * away];  // on the screen Y grows downwards
+    const [right, away, high] = [r[0][k], r[1][k], r[2][k]];
+    const seen = [right, -(ALONG * away + UP * high), ALONG * high - UP * away];  // on the screen Y grows downwards
     return seen.map(v => (k === 1 ? -v : v).toFixed(4)).join();
   });
   for (const e of solids) e.style.transform = `matrix3d(${columns.map(v => v + ",0").join()},0,0,0,1)`;
@@ -616,10 +619,12 @@ function drawLive(l) {
   const finger = l.pads[1];
   $("mouse").classList.toggle("used", l.mouse);
   $("mouse").setAttribute("transform", l.mouse && finger.touched ? `translate(${(finger.x * 60 - 30).toFixed(1)} ${(finger.y * 80 - 40).toFixed(1)})` : "");
-  turn(now.off & 1 ? null : l.pose);  // without the gyro the console does not see it
-  $("front").style.visibility = front === null ? "hidden" : "";
+  const pose = now.off & 1 ? null : l.pose;  // without the gyro the console does not see it
+  turn(pose);
+  $("center").style.visibility = pose ? "" : "hidden";
 
-  const names = T.jobs.slice(1).filter((_, i) => l.sent >> i & 1).map(name => name.split(",")[0]).join(", ");
+  const resets = PADDLES.some((bit, i) => l.pressed >> bit & 1 && now.jobs[i] === TO_CENTER);
+  const names = T.jobs.filter((_, job) => job === TO_CENTER ? resets : job && l.sent >> job - 1 & 1).map(name => name.split(",")[0]).join(", ");
   if (names || performance.now() - saidAt > 1500) {  // the last ones can be read for a moment
     said = names;
     saidAt = performance.now();
@@ -763,7 +768,7 @@ $("connect").onclick = async () => {
 $("form").onsubmit = save;
 $("form").onchange = () => { message = "nothing"; show(); };
 $("undo").onclick = () => { choose(now); message = "nothing"; show(); };
-$("front").onclick = () => { front = null; };
+$("center").onclick = () => talk(CENTER);
 $("language").onclick = () => { language = language === "ru" ? "en" : "ru"; translate(); };
 for (const b of document.querySelectorAll("[data-play]")) {
   b.onclick = () => talk(PLAY, [+$("tune" + b.dataset.play).value, b.dataset.play === "4" ? 2 : chosen().tunes[3]]);
