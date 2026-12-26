@@ -577,7 +577,7 @@ function draw() {
   $("mouse").style.visibility = mouse ? "" : "hidden";
 }
 
-// The drawing turns as the console is told. The page looks at it from above, as the person who holds it:
+// The drawing turns as the controller does in the hands. The page looks at it from above, as the person who holds it:
 // lifted 40 degrees from a table it faces the reader. The board says what is straight ahead: where the
 // controller pointed first, or when the gyroscope was reset
 const FROM_ABOVE = 40 * Math.PI / 180, UP = Math.sin(FROM_ABOVE), ALONG = Math.cos(FROM_ABOVE);
