@@ -68,6 +68,10 @@ It also shows live what you press, how you hold the controller and what the cons
 - Changing modes, switching the controller off, the settings and the gyro reset have only been tried at a
   PC so far.
 
+**Can Nintendo ban you for it?** We know of no such case, but nobody can promise it. The board leaves the console and
+the games alone, but it passes for a controller made by Nintendo, and Nintendo's rules neither allow nor
+forbid that in so many words. Online games may have rules of their own about adapters.
+
 Tried it? Please open an issue and say what worked and what did not.
 
 ## Source and licence
