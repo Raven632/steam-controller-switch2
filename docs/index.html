@@ -13,13 +13,13 @@
   --page: #f6f6f7; --card: #fff; --raised: #f1f1f3; --line: #17171814; --edge: #17171829;
   --text: #171718; --second: #525256; --muted: #707076; --fill: #171718; --on-fill: #fff; --bad: #b3261e;
   --on: #1a8fc4; --left: #1a8fc4; --right: #e0503a; --off: #b9b9be; --wait: #b9770e;
-  --shadow: 0 1px 2px #0000000d; --ease: cubic-bezier(.22, 1, .36, 1);
+  --wall: #17181a; --shadow: 0 1px 2px #0000000d; --ease: cubic-bezier(.22, 1, .36, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #141415; --card: #19191b; --raised: #232325; --line: #ededed14; --edge: #ededed29;
     --text: #ededed; --second: #a9a9ae; --muted: #8b8b91; --fill: #ededed; --on-fill: #171718; --bad: #f28b82;
-    --on: #4cb9ea; --left: #4cb9ea; --right: #ff7b64; --off: #55555b; --wait: #e5a33d; --shadow: none;
+    --on: #4cb9ea; --left: #4cb9ea; --right: #ff7b64; --off: #55555b; --wait: #e5a33d; --wall: #3a3b41; --shadow: none;
   }
 }
 * { box-sizing: border-box; }
@@ -35,8 +35,10 @@ h2 { font-size: 17px; line-height: 24px; font-weight: 500; }
 header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
 .status { display: flex; gap: 8px; margin-top: 8px; color: var(--second); }
 .led { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--off); flex: none; transition: background-color .16s var(--ease); }
-[data-state=waiting] .led { background: var(--wait); }
 [data-state=on] .led { background: var(--on); }
+[data-state=waiting] .led, .away .led { background: var(--wait); }
+section > * { transition: opacity .16s var(--ease); }
+.away section > * { opacity: .5; }
 
 section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); }
 button, select { font: inherit; color: inherit; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); transition: background-color .14s var(--ease), border-color .14s var(--ease), transform .14s var(--ease); }
@@ -68,7 +70,7 @@ body:not([data-state=on]) .hero { grid-template: "start pad" auto / 1fr 480px; a
 .steps { margin: 12px 0 24px; padding-left: 20px; color: var(--second); }
 .steps li + li { margin-top: 8px; }
 .problem { color: var(--bad); margin-top: 20px; }
-.problem.note { color: var(--second); }
+.once { margin: 12px 0 24px; color: var(--second); }
 
 .body { fill: url(#plastic); stroke: #ffffff1f; }
 .part { fill: #3f4046; stroke: transparent; stroke-width: 2; transition: stroke .16s var(--ease), fill .08s var(--ease); }
@@ -107,7 +109,10 @@ body:not([data-state=on]) .lead { display: none; }
 [data-state=on] .view { display: grid; grid-template-columns: 1fr 376px; }
 .sees { display: flex; flex-direction: column; min-width: 0; padding-right: 32px; }
 #says { height: 20px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.sees svg { margin: auto; }
+.scene { position: relative; width: 100%; max-width: 480px; aspect-ratio: 480 / 272; margin: auto; perspective: 1100px; }
+.scene svg, .solid { position: absolute; inset: 0; }
+.solid { transform-style: preserve-3d; transform-origin: var(--at); }
+.side-wall { fill: var(--wall); }
 [data-mode=pair] #procon, [data-mode=pro] #pair { display: none; }
 [data-state=on] .options { border-left: 1px solid var(--line); padding-left: 32px; }
 [data-state=on] .holds { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 24px; }
@@ -150,7 +155,7 @@ footer { margin-top: 16px; }
   .side { min-width: 0; }
   [data-state=on] .view { grid-template-columns: 1fr; }
   .sees { padding: 0 0 24px; }
-  .sees svg { margin: 16px auto 0; }
+  .scene { margin: 16px auto 0; }
   [data-state=on] .options { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
 }
 @media (max-width: 520px) {
@@ -177,12 +182,13 @@ footer { margin-top: 16px; }
 
   <section class="hero">
     <div class="start">
-      <h2 data-t="begin"></h2>
+      <h2 id="begin"></h2>
       <ol class="steps" id="steps">
         <li data-t="step1"></li>
         <li data-t="step2"></li>
         <li data-t="step3"></li>
       </ol>
+      <p class="once" id="once" data-t="once" hidden></p>
       <button class="main" id="connect" type="button" data-t="connect"></button>
       <p class="problem" id="problem" role="alert" hidden></p>
     </div>
@@ -194,7 +200,8 @@ footer { margin-top: 16px; }
       <label><span><b>L4</b> <i data-t="upper"></i></span><select id="job0"></select></label>
       <label><span><b>L5</b> <i data-t="lower"></i></span><select id="job2"></select></label>
     </div>
-    <!-- All three drawn for this page. data-key: the number of the button in the lists of the back buttons -->
+    <!-- All three drawn for this page. data-key: the number of the button in the lists of the back buttons.
+         The two of the console are in layers: data-z is how high one lies, data-deep how thick it is -->
     <svg class="pad" id="steam" viewBox="0 8 480 304" width="480" height="304" role="img" aria-labelledby="padTitle">
       <title id="padTitle" data-t="drawing"></title>
       <defs><linearGradient id="plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34353a"/><stop offset="1" stop-color="#242529"/></linearGradient></defs>
@@ -233,37 +240,50 @@ footer { margin-top: 16px; }
     <div class="sees live">
       <h2 id="sees"></h2>
       <p class="quiet" id="says"></p>
-      <svg id="pair" viewBox="0 0 480 272" width="480" height="272" role="img" aria-labelledby="pairTitle">
-        <title id="pairTitle">Joy-Con 2</title>
-        <g data-lean="150 144">
-          <path class="part" data-key="7" d="M118 44C120 20 134 8 152 8H172C178 8 182 12 182 18V44Z"/>
-          <path class="part" data-key="5" d="M108 64C108 34 124 18 150 18H182C188 18 192 22 192 28V64Z"/>
-          <rect class="rail of-left" x="186" y="44" width="12" height="204" rx="4"/>
-          <path class="body" d="M148 26H182A10 10 0 0 1 192 36V254A10 10 0 0 1 182 264H148A40 40 0 0 1 108 224V66A40 40 0 0 1 148 26Z"/>
-          <circle class="part" data-key="9" cx="176" cy="46" r="8"/><path class="sign" d="M173 46H179"/><circle class="ring of-left" cx="148" cy="90" r="24"/><circle class="part cap" data-key="11" data-stick="0" cx="148" cy="90" r="15"/>
-          <circle class="part" data-key="13" cx="148" cy="136" r="10"/><path class="sign" d="M145 138L148 134 151 138"/><circle class="part" data-key="14" cx="148" cy="176" r="10"/><path class="sign" d="M145 174L148 178 151 174"/><circle class="part" data-key="15" cx="128" cy="156" r="10"/><path class="sign" d="M130 153L126 156 130 159"/><circle class="part" data-key="16" cx="168" cy="156" r="10"/><path class="sign" d="M166 153L170 156 166 159"/><rect class="part" data-key="18" x="156" y="204" width="16" height="16" rx="4"/><circle class="sign" cx="164" cy="212" r="3"/>
-        </g>
-        <g data-lean="330 144">
-          <path class="part" data-key="8" d="M362 44C360 20 346 8 328 8H308C302 8 298 12 298 18V44Z"/>
-          <path class="part" data-key="6" d="M372 64C372 34 356 18 330 18H298C292 18 288 22 288 28V64Z"/>
-          <rect class="rail of-right" x="282" y="44" width="12" height="204" rx="4"/>
-          <path class="body" d="M332 26H298A10 10 0 0 0 288 36V254A10 10 0 0 0 298 264H332A40 40 0 0 0 372 224V66A40 40 0 0 0 332 26Z"/>
-          <circle class="part" data-key="10" cx="304" cy="46" r="8"/><path class="sign" d="M301 46H307M304 43V49"/><circle class="part" data-key="4" cx="332" cy="70" r="10"/><text x="332" y="70">X</text><circle class="part" data-key="3" cx="312" cy="90" r="10"/><text x="312" y="90">Y</text><circle class="part" data-key="2" cx="352" cy="90" r="10"/><text x="352" y="90">A</text><circle class="part" data-key="1" cx="332" cy="110" r="10"/><text x="332" y="110">B</text>
-          <circle class="ring of-right" cx="332" cy="156" r="24"/><circle class="part cap" data-key="12" data-stick="2" cx="332" cy="156" r="15"/><circle class="part" data-key="17" cx="316" cy="212" r="10"/><path class="sign" d="M311 212L316 208 321 212M313 212V216H319V212"/>
-        </g>
-        <path class="pointer" id="mouse" d="M426 132V160L433 153.500 438 164 443 161.500 438 151.500H447Z"/>
-      </svg>
-      <svg id="procon" viewBox="0 0 480 272" width="480" height="272" role="img" aria-labelledby="proTitle">
-        <title id="proTitle">Pro Controller</title>
-        <g data-lean="240 130">
-          <path class="part" data-key="7" d="M104 40C108 18 124 8 148 8 160 8 166 12 166 20V36Z"/><path class="part" data-key="8" d="M376 40C372 18 356 8 332 8 320 8 314 12 314 20V36Z"/>
-          <path class="part" data-key="5" d="M80 62C90 32 114 22 164 20 176 19 182 24 182 32L120 54Z"/><path class="part" data-key="6" d="M400 62C390 32 366 22 316 20 304 19 298 24 298 32L360 54Z"/>
-          <path class="body" d="M140 32C200 24 280 24 340 32 384 38 404 66 418 108 434 156 444 202 436 236 430 260 408 268 392 254 372 236 358 210 330 204 300 199 180 199 150 204 122 210 108 236 88 254 72 268 50 260 44 236 36 202 46 156 62 108 76 66 96 38 140 32Z"/>
-          <circle class="part" data-key="9" cx="196" cy="62" r="8"/><path class="sign" d="M193 62H199"/><circle class="part" data-key="10" cx="284" cy="62" r="8"/><path class="sign" d="M281 62H287M284 59V65"/><rect class="part" data-key="18" x="206" y="86" width="16" height="16" rx="4"/><circle class="sign" cx="214" cy="94" r="3"/><circle class="part" data-key="17" cx="266" cy="94" r="10"/><path class="sign" d="M261 94L266 90 271 94M263 94V98H269V94"/>
-          <circle class="ring of-left" cx="128" cy="92" r="27"/><circle class="part cap" data-key="11" data-stick="0" cx="128" cy="92" r="18"/><circle class="part" data-key="4" cx="352" cy="68" r="12"/><text x="352" y="68">X</text><circle class="part" data-key="3" cx="328" cy="92" r="12"/><text x="328" y="92">Y</text><circle class="part" data-key="2" cx="376" cy="92" r="12"/><text x="376" y="92">A</text><circle class="part" data-key="1" cx="352" cy="116" r="12"/><text x="352" y="116">B</text>
-          <circle class="part" data-key="13" cx="188" cy="130" r="10"/><path class="sign" d="M185 132L188 128 191 132"/><circle class="part" data-key="14" cx="188" cy="170" r="10"/><path class="sign" d="M185 168L188 172 191 168"/><circle class="part" data-key="15" cx="168" cy="150" r="10"/><path class="sign" d="M170 147L166 150 170 153"/><circle class="part" data-key="16" cx="208" cy="150" r="10"/><path class="sign" d="M206 147L210 150 206 153"/><circle class="ring of-right" cx="292" cy="150" r="27"/><circle class="part cap" data-key="12" data-stick="2" cx="292" cy="150" r="18"/>
-        </g>
-      </svg>
+      <div class="scene" id="pair" role="img" aria-label="Joy-Con 2">
+        <div class="solid" style="--at: 31.25% 53%">
+          <svg viewBox="0 0 480 272" data-z="-8" data-deep="12">
+            <path class="part hull" data-key="7" d="M118 44C120 20 134 8 152 8H172C178 8 182 12 182 18V44Z"/>
+            <path class="part hull" data-key="5" d="M108 64C108 34 124 18 150 18H182C188 18 192 22 192 28V64Z"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="-9" data-deep="6"><rect class="hull rail of-left" x="186" y="44" width="12" height="204" rx="4"/></svg>
+          <svg viewBox="0 0 480 272" data-z="0" data-deep="27">
+            <path class="body hull" d="M148 26H182A10 10 0 0 1 192 36V254A10 10 0 0 1 182 264H148A40 40 0 0 1 108 224V66A40 40 0 0 1 148 26Z"/>
+            <circle class="part" data-key="9" cx="176" cy="46" r="8"/><path class="sign" d="M173 46H179"/><circle class="ring of-left" cx="148" cy="90" r="24"/>
+            <circle class="part" data-key="13" cx="148" cy="136" r="10"/><path class="sign" d="M145 138L148 134 151 138"/><circle class="part" data-key="14" cx="148" cy="176" r="10"/><path class="sign" d="M145 174L148 178 151 174"/><circle class="part" data-key="15" cx="128" cy="156" r="10"/><path class="sign" d="M130 153L126 156 130 159"/><circle class="part" data-key="16" cx="168" cy="156" r="10"/><path class="sign" d="M166 153L170 156 166 159"/><rect class="part" data-key="18" x="156" y="204" width="16" height="16" rx="4"/><circle class="sign" cx="164" cy="212" r="3"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="12" data-deep="9"><circle class="part cap hull" data-key="11" data-stick="0" cx="148" cy="90" r="15"/></svg>
+        </div>
+        <div class="solid" style="--at: 68.75% 53%">
+          <svg viewBox="0 0 480 272" data-z="-8" data-deep="12">
+            <path class="part hull" data-key="8" d="M362 44C360 20 346 8 328 8H308C302 8 298 12 298 18V44Z"/>
+            <path class="part hull" data-key="6" d="M372 64C372 34 356 18 330 18H298C292 18 288 22 288 28V64Z"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="-9" data-deep="6"><rect class="hull rail of-right" x="282" y="44" width="12" height="204" rx="4"/></svg>
+          <svg viewBox="0 0 480 272" data-z="0" data-deep="27">
+            <path class="body hull" d="M332 26H298A10 10 0 0 0 288 36V254A10 10 0 0 0 298 264H332A40 40 0 0 0 372 224V66A40 40 0 0 0 332 26Z"/>
+            <circle class="part" data-key="10" cx="304" cy="46" r="8"/><path class="sign" d="M301 46H307M304 43V49"/><circle class="part" data-key="4" cx="332" cy="70" r="10"/><text x="332" y="70">X</text><circle class="part" data-key="3" cx="312" cy="90" r="10"/><text x="312" y="90">Y</text><circle class="part" data-key="2" cx="352" cy="90" r="10"/><text x="352" y="90">A</text><circle class="part" data-key="1" cx="332" cy="110" r="10"/><text x="332" y="110">B</text>
+            <circle class="ring of-right" cx="332" cy="156" r="24"/><circle class="part" data-key="17" cx="316" cy="212" r="10"/><path class="sign" d="M311 212L316 208 321 212M313 212V216H319V212"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="12" data-deep="9"><circle class="part cap hull" data-key="12" data-stick="2" cx="332" cy="156" r="15"/></svg>
+        </div>
+        <svg viewBox="0 0 480 272"><path class="pointer" id="mouse" d="M426 132V160L433 153.500 438 164 443 161.500 438 151.500H447Z"/></svg>
+      </div>
+      <div class="scene" id="procon" role="img" aria-label="Pro Controller">
+        <div class="solid" style="--at: 50% 48%">
+          <svg viewBox="0 0 480 272" data-z="-8" data-deep="12">
+            <path class="part hull" data-key="7" d="M104 40C108 18 124 8 148 8 160 8 166 12 166 20V36Z"/><path class="part hull" data-key="8" d="M376 40C372 18 356 8 332 8 320 8 314 12 314 20V36Z"/>
+            <path class="part hull" data-key="5" d="M80 62C90 32 114 22 164 20 176 19 182 24 182 32L120 54Z"/><path class="part hull" data-key="6" d="M400 62C390 32 366 22 316 20 304 19 298 24 298 32L360 54Z"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="0" data-deep="36">
+            <path class="body hull" d="M140 32C200 24 280 24 340 32 384 38 404 66 418 108 434 156 444 202 436 236 430 260 408 268 392 254 372 236 358 210 330 204 300 199 180 199 150 204 122 210 108 236 88 254 72 268 50 260 44 236 36 202 46 156 62 108 76 66 96 38 140 32Z"/>
+            <circle class="part" data-key="9" cx="196" cy="62" r="8"/><path class="sign" d="M193 62H199"/><circle class="part" data-key="10" cx="284" cy="62" r="8"/><path class="sign" d="M281 62H287M284 59V65"/><rect class="part" data-key="18" x="206" y="86" width="16" height="16" rx="4"/><circle class="sign" cx="214" cy="94" r="3"/><circle class="part" data-key="17" cx="266" cy="94" r="10"/><path class="sign" d="M261 94L266 90 271 94M263 94V98H269V94"/>
+            <circle class="ring of-left" cx="128" cy="92" r="27"/><circle class="part" data-key="4" cx="352" cy="68" r="12"/><text x="352" y="68">X</text><circle class="part" data-key="3" cx="328" cy="92" r="12"/><text x="328" y="92">Y</text><circle class="part" data-key="2" cx="376" cy="92" r="12"/><text x="376" y="92">A</text><circle class="part" data-key="1" cx="352" cy="116" r="12"/><text x="352" y="116">B</text>
+            <circle class="part" data-key="13" cx="188" cy="130" r="10"/><path class="sign" d="M185 132L188 128 191 132"/><circle class="part" data-key="14" cx="188" cy="170" r="10"/><path class="sign" d="M185 168L188 172 191 168"/><circle class="part" data-key="15" cx="168" cy="150" r="10"/><path class="sign" d="M170 147L166 150 170 153"/><circle class="part" data-key="16" cx="208" cy="150" r="10"/><path class="sign" d="M206 147L210 150 206 153"/><circle class="ring of-right" cx="292" cy="150" r="27"/>
+          </svg>
+          <svg viewBox="0 0 480 272" data-z="12" data-deep="9"><circle class="part cap hull" data-key="11" data-stick="0" cx="128" cy="92" r="18"/><circle class="part cap hull" data-key="12" data-stick="2" cx="292" cy="150" r="18"/></svg>
+        </div>
+      </div>
     </div>
     <div class="options">
       <div class="live">
@@ -356,8 +376,18 @@ function pressed(b) {
     pressed: word(0), sent: word(4),  // on the controller, and what the console gets
     sticks: [...b.subarray(8, 12)].map(stick), sentSticks: [...b.subarray(12, 16)].map(stick),
     triggers: [b[16] / 255, b[17] / 255], pads: [pad(18), pad(21)],
-    leaning: Math.max(-1, Math.min(1, (b[24] << 24 >> 24) / 64)), mouse: !!b[25],
+    up: tilt(b[24], b[26], b[27]), mouse: !!b[25],
   };
+}
+
+// Which way is up, seen from the controller: to its right side, its upper edge, out of its face.
+// Held as usual, 40 degrees up from a table, it faces the reader
+const HELD = [0, Math.sin(40 * Math.PI / 180), Math.cos(40 * Math.PI / 180)];
+function tilt(...bytes) {
+  const [x, y, z] = bytes.map(v => (v << 24 >> 24) / 64);
+  if (y || z) return [x, y, z];
+  const rest = Math.sqrt(Math.max(0, 1 - x * x));  // a firmware that tells x alone, or no controller
+  return [x, HELD[1] * rest, HELD[2] * rest];
 }
 
 function packed(s) {
@@ -374,7 +404,7 @@ const same = (a, b) => packed(a).join() === packed(b).join();
 const NAMES = {
   en: {
     title: "Steam Controller on a Switch 2", other: "По-русски", connect: "Connect",
-    off: "The board is not connected", waiting: "Asking the board", on: "The board is connected", begin: "Settings are in the board",
+    off: "The board is not connected", waiting: "Asking the board", on: "The board is connected", away: "Waiting for the board", begin: "Settings are in the board",
     step1: "Connect the board to this computer with a cable, with the Puck in it",
     step2: "Press Connect", step3: "Choose “Joy-Con 2 (R)” or “Joypad (Switch Pro)” in the list: that is the board",
     switches: "On or off", gyro: "Gyro", rumble: "Vibration", mouse: "Right trackpad",
@@ -397,7 +427,8 @@ const NAMES = {
     battery: n => `, the controller has ${n} %`, charging: n => `, the controller has ${n} % and is charging`,
     noController: ". The controller is off, the Steam button switches it on",
     noBrowser: "This browser cannot talk to the board. Open the page in Chrome or Edge on a computer.",
-    lost: "Changed the mode? Press Connect and choose the board again. The browser asks once for each mode.",
+    again: "Has the board changed its mode?",
+    once: "To the browser that is a new device. Allow it once: press Connect and choose the board. After that the page follows by itself.",
     silent: "The board does not answer. Its firmware is probably older than beta 2.",
     newer: "The firmware of the board is newer than this page. Reload the page.",
     failed: "The board could not be opened. Unplug it, plug it in again and press Connect.",
@@ -405,7 +436,7 @@ const NAMES = {
   },
   ru: {
     title: "Steam Controller на Switch 2", other: "In English", connect: "Подключить",
-    off: "Плата не подключена", waiting: "Спрашиваю плату", on: "Плата подключена", begin: "Настройки хранит плата",
+    off: "Плата не подключена", waiting: "Спрашиваю плату", on: "Плата подключена", away: "Жду плату", begin: "Настройки хранит плата",
     step1: "Подключи плату к этому компьютеру кабелем, Puck должен быть в ней",
     step2: "Нажми «Подключить»", step3: "Выбери в списке «Joy-Con 2 (R)» или «Joypad (Switch Pro)»: это и есть плата",
     switches: "Включить или выключить", gyro: "Гироскоп", rumble: "Вибрация", mouse: "Правая площадка",
@@ -428,7 +459,8 @@ const NAMES = {
     battery: n => `, заряд контроллера ${n} %`, charging: n => `, заряд контроллера ${n} %, заряжается`,
     noController: ". Контроллер выключен, включи его кнопкой Steam",
     noBrowser: "Этот браузер не умеет говорить с платой. Открой страницу в Chrome или Edge на компьютере.",
-    lost: "Режим сменился? Нажми «Подключить» и выбери плату ещё раз. Браузер спрашивает один раз для каждого режима.",
+    again: "Плата сменила режим?",
+    once: "Для браузера это новое устройство. Разреши его один раз: нажми «Подключить» и выбери плату. Потом страница будет переключаться сама.",
     silent: "Плата не отвечает. Наверное, прошивка в ней старше, чем бета 2.",
     newer: "Прошивка в плате новее этой страницы. Обнови страницу.",
     failed: "Не получилось открыть плату. Отключи её, подключи снова и нажми «Подключить».",
@@ -440,7 +472,7 @@ const $ = id => document.getElementById(id);
 const NINTENDO = 0x057E;
 let language = navigator.language.startsWith("ru") ? "ru" : "en";
 let T, board = null, now = null, waiting = null, chain = Promise.resolve();
-let state = "off", problem = "", message = "nothing", battery = null, lost = 0, visit = 0;
+let state = "off", problem = "", message = "nothing", battery = null, lost = 0, visit = 0;  // away: may be back in a moment
 
 // ---- What is on the page
 
@@ -481,32 +513,54 @@ function choose(s) {
 
 function show() {
   $("state").textContent = T[state];
-  document.body.dataset.state = state;
+  document.body.dataset.state = state === "away" ? "on" : state;
+  document.body.classList.toggle("away", state === "away");
+  for (const s of document.querySelectorAll("section")) s.inert = state === "away";
+  const once = problem === "once";
+  $("begin").textContent = once ? T.again : T.begin;
+  $("once").hidden = !once;
   $("sees").textContent = document.body.dataset.mode === "pro" ? T.seesPro : T.seesPair;
   $("connect").disabled = state === "waiting";
-  $("connect").hidden = $("steps").hidden = !navigator.hid;
-  $("problem").hidden = !problem;
+  $("connect").hidden = !navigator.hid;
+  $("steps").hidden = !navigator.hid || once;
+  $("problem").hidden = !problem || once;
   $("problem").textContent = problem ? T[problem] : "";
-  $("problem").classList.toggle("note", problem === "lost");
-  $("battery").hidden = !battery;
+  $("battery").hidden = !battery || state === "away";
   const heard = battery && battery.level > 0;
   if (battery) $("battery").textContent = heard ? T[battery.state === 2 ? "charging" : "battery"](battery.level) : T.noController;
-  const changed = state === "on" && !same(chosen(), now);
+  const changed = !!now && !same(chosen(), now);
   if (changed && message === "saved") message = "changed";
   if (message !== "saving" && message !== "saved" && message !== "notSaved") message = changed ? "changed" : "nothing";
   $("saved").textContent = T[message];
   $("saved").classList.toggle("bad", message === "notSaved");
   $("saved").parentElement.classList.toggle("idle", message === "nothing");  // else it stays in sight
-  $("save").disabled = $("undo").disabled = !changed || message === "saving";
+  $("save").disabled = $("undo").disabled = !changed || state !== "on" || message === "saving";
   for (const b of document.querySelectorAll("[data-play]")) b.disabled = !heard || +$("tune" + b.dataset.play).value === NO_TUNE;
   draw();
+}
+
+// A layer with a thickness gets its outlines again behind it, one below the other: that is its wall
+for (const layer of document.querySelectorAll("[data-z]")) {
+  const z = +layer.dataset.z;
+  layer.style.transform = `translateZ(${z}px)`;
+  for (let deep = 3; deep <= +layer.dataset.deep; deep += 3) {
+    const slice = layer.cloneNode(false);
+    slice.style.transform = `translateZ(${z - deep}px)`;
+    for (const outline of layer.querySelectorAll(".hull")) {
+      const e = outline.cloneNode(false);
+      e.removeAttribute("data-key");
+      if (!e.classList.contains("rail")) e.setAttribute("class", "side-wall");
+      slice.append(e);
+    }
+    layer.before(slice);
+  }
 }
 
 const LEFT = [5, 7, 9, 11, 13, 14, 15, 16, 18];  // blue is the left half, red the right one, as on the Joy-Con 2
 const parts = [...document.querySelectorAll("[data-key]")].map(e => ({ e, key: +e.dataset.key, seen: !e.closest("#steam") }));
 for (const { e, key } of parts) e.classList.add(LEFT.includes(key) ? "of-left" : "of-right");
 const caps = [...document.querySelectorAll("[data-stick]")].map(e => ({ e, at: +e.dataset.stick, seen: !e.closest("#steam") }));
-const leaning = [...document.querySelectorAll("[data-lean]")];
+const solids = [...document.querySelectorAll(".solid")];
 const PADDLES = [20, 21, 24, 25];  // their bits: L4, R4, L5, R5
 
 function draw() {
@@ -522,7 +576,21 @@ function draw() {
   $("mouse").style.visibility = mouse ? "" : "hidden";
 }
 
-let angle = 0, said = "", saidAt = 0;
+// The drawing leans as the controller does: the shortest turn that brings its "up" to where it is when held
+let up = HELD;
+function lean(wanted) {
+  up = up.map((v, i) => v + (wanted[i] - v) * .25);
+  const size = Math.hypot(...up);
+  if (size < .2) return;  // thrown in the air
+  const [x, y, z] = up.map(v => v / size);
+  const angle = Math.min(60, Math.acos(Math.min(1, y * HELD[1] + z * HELD[2])) * 180 / Math.PI);
+  const axis = [z * HELD[1] - y * HELD[2], -x * HELD[2], -x * HELD[1]];
+  const turn = angle < .5 ? "none" : `rotate3d(${axis.map(v => v.toFixed(3)).join()},${angle.toFixed(1)}deg)`;
+  for (const e of solids) e.style.transform = turn;
+}
+
+let said = "", saidAt = 0;
+const REST = pressed(new Uint8Array(28).fill(128, 8, 16));  // nothing pressed
 function drawLive(l) {
   for (const { e, key, seen } of parts) e.classList.toggle("down", !!((seen ? l.sent : l.pressed) >> key - 1 & 1));
   PADDLES.forEach((bit, i) => $("paddle" + i).classList.toggle("down", !!(l.pressed >> bit & 1)));
@@ -539,17 +607,14 @@ function drawLive(l) {
   const finger = l.pads[1];
   $("mouse").classList.toggle("used", l.mouse);
   $("mouse").setAttribute("transform", l.mouse && finger.touched ? `translate(${(finger.x * 60 - 30).toFixed(1)} ${(finger.y * 80 - 40).toFixed(1)})` : "");
-  // The left grip lower turns the drawing to the left. Without the gyro the console does not see it
-  const wanted = now.off & 1 ? 0 : -Math.asin(l.leaning) * 180 / Math.PI;
-  angle += ((Math.abs(wanted) < 3 ? 0 : wanted) - angle) * .25;
-  for (const e of leaning) e.setAttribute("transform", `rotate(${Math.round(angle * 10) / 10 + 0} ${e.dataset.lean})`);
+  lean(now.off & 1 ? HELD : l.up);  // without the gyro the console does not see it
 
   const names = T.jobs.slice(1).filter((_, i) => l.sent >> i & 1).map(name => name.split(",")[0]).join(", ");
   if (names || performance.now() - saidAt > 1500) {  // the last ones can be read for a moment
     said = names;
     saidAt = performance.now();
   }
-  const text = said || (battery.level > 0 ? T.press : T.asleep);
+  const text = said || (state === "away" ? "" : battery.level > 0 ? T.press : T.asleep);
   if ($("says").textContent !== text) $("says").textContent = text;
 }
 
@@ -588,28 +653,68 @@ function gone(why = "") {
   show();
 }
 
+const ours = d => d.vendorId === NINTENDO && d.productId in REPORT_FROM;
+
+async function find() {
+  const device = (await navigator.hid.getDevices()).find(ours);
+  if (device) open(device);
+}
+
+// Which modes this browser has seen: it wants to be asked once for each
+function modes(add) {
+  let seen = [];
+  try {
+    seen = (localStorage.getItem("modes") || "").split(",").filter(Boolean);
+    if (add && !seen.includes(String(add))) localStorage.setItem("modes", [...seen, add].join());
+  } catch { }  // storage switched off
+  return seen;
+}
+
+function unplugged() {  // or it starts again in the other mode, which takes 3 s
+  if (state !== "on") return gone();
+  visit++;
+  board = null; state = "away"; said = "";
+  if (message === "saving") message = "nothing";
+  show();
+  drawLive(REST);
+  clearTimeout(lost);
+  lost = setTimeout(() => {
+    if (!board) return gone(modes().length < 2 ? "once" : "");
+    state = "waiting";  // it is there and is being asked
+    show();
+  }, 4500);
+}
+
 async function open(device) {
   if (board) return;
-  clearTimeout(lost);
   const mine = visit;
   board = device;
   document.body.dataset.mode = device.productId === PRO ? "pro" : "pair";
-  state = "waiting"; problem = "";
+  if (state !== "away") state = "waiting";
+  problem = "";
   show();
-  try {
-    if (!device.opened) await device.open();
-  } catch { return visit === mine && gone("failed"); }
-  device.oninputreport = heard;
-  const a = await talk(ASK);
-  if (visit !== mine) return;  // unplugged in the meantime
-  if (!a || a.version !== VERSION) {
+  const failed = why => {
     device.oninputreport = null;
     device.close().catch(() => {});
-    return gone(a ? "newer" : "silent");
-  }
+    if (state !== "away") return gone(why);
+    visit++;
+    board = null;
+    setTimeout(find, 500);  // it has only just started
+  };
+  try {
+    if (!device.opened) await device.open();
+  } catch { return visit === mine && failed("failed"); }
+  if (visit !== mine) return;  // unplugged in the meantime
+  device.oninputreport = heard;
+  const a = await talk(ASK);
+  if (visit !== mine) return;
+  if (!a || a.version !== VERSION) return failed(a ? "newer" : "silent");
+  clearTimeout(lost);
+  modes(device.productId);
+  const kept = state === "away" && same(now, a.settings);  // what has not been saved yet stays
   now = a.settings; battery = a.battery; state = "on";
   $("tunes").hidden = !(a.has & HAS_TUNES);
-  choose(now);
+  if (!kept) choose(now);
   show();
   watch(mine);
 }
@@ -655,13 +760,9 @@ for (const b of document.querySelectorAll("[data-play]")) {
 
 translate();
 if (navigator.hid) {
-  const ours = d => d.vendorId === NINTENDO && d.productId in REPORT_FROM;
   navigator.hid.addEventListener("connect", e => { if (ours(e.device)) open(e.device); });
-  navigator.hid.addEventListener("disconnect", e => { if (e.device === board) {
-    gone();
-    lost = setTimeout(() => { problem = "lost"; show(); }, 5000);  // a change of the mode takes 3 s
-  } });
-  navigator.hid.getDevices().then(all => { const d = all.find(ours); if (d) open(d); });
+  navigator.hid.addEventListener("disconnect", e => { if (e.device === board) unplugged(); });
+  find();
 } else {
   problem = "noBrowser";
   show();
