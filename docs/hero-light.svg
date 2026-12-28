@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 424" role="img" aria-label="The Steam Controller talks to its Puck by radio. The Puck sits in the board, a cable leads from the board to the dock, and the Switch 2 sees two Joy-Con 2." font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<defs><linearGradient id="plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3b41"/><stop offset="1" stop-color="#242529"/></linearGradient></defs>
+<rect width="1200" height="424" rx="20" fill="#f1f1f3"/>
+<g transform="translate(44 36)">
+<path fill="#242529" d="M94 48C98 30 114 24 140 23 150 23 154 27 154 35V46ZM386 48C382 30 366 24 340 23 330 23 326 27 326 35V46Z"/>
+<path fill="#1c1d20" d="M68 72C76 48 102 37 152 36 163 36 169 40 169 47L110 62ZM412 72C404 48 378 37 328 36 317 36 311 40 311 47L370 62Z"/>
+<path fill="url(#plastic)" d="M104 50C150 40 330 40 376 50 406 57 422 84 432 122 446 174 456 222 451 260 447 290 426 304 406 302 386 300 380 276 366 258 357 247 345 244 328 244H152C135 244 123 247 114 258 100 276 94 300 74 302 54 304 33 290 29 260 24 222 34 174 48 122 58 84 74 57 104 50Z"/>
+<path fill="#4a4b52" d="M99 70h10a4 4 0 0 1 4 4v15h15a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-15v15a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-15h-15a4 4 0 0 1-4-4v-10a4 4 0 0 1 4-4h15v-15a4 4 0 0 1 4-4Z"/>
+<g fill="#4a4b52"><rect x="150" y="68" width="24" height="10" rx="5"/><rect x="306" y="68" width="24" height="10" rx="5"/><rect x="226" y="190" width="28" height="13" rx="6.5"/></g>
+<circle cx="240" cy="92" r="11" fill="#4a4b52"/>
+<circle cx="376" cy="77" r="11" fill="#4a4b52"/>
+<text x="376" y="81.2" font-size="12" font-weight="600" text-anchor="middle" fill="#d9dade">Y</text>
+<circle cx="355" cy="98" r="11" fill="#4a4b52"/>
+<text x="355" y="102.2" font-size="12" font-weight="600" text-anchor="middle" fill="#d9dade">X</text>
+<circle cx="397" cy="98" r="11" fill="#4a4b52"/>
+<text x="397" y="102.2" font-size="12" font-weight="600" text-anchor="middle" fill="#d9dade">B</text>
+<circle cx="376" cy="119" r="11" fill="#4a4b52"/>
+<text x="376" y="123.2" font-size="12" font-weight="600" text-anchor="middle" fill="#d9dade">A</text>
+<circle cx="180" cy="126" r="26" fill="#17181a" stroke="#1a8fc4" stroke-width="3"/>
+<circle cx="180" cy="126" r="17" fill="#2b2c31"/>
+<circle cx="300" cy="126" r="26" fill="#17181a" stroke="#e0503a" stroke-width="3"/>
+<circle cx="300" cy="126" r="17" fill="#2b2c31"/>
+<rect x="126" y="164" width="66" height="66" rx="12" fill="#17181a" stroke="#1a8fc4" stroke-width="2" transform="rotate(9 159 197)"/>
+<rect x="288" y="164" width="66" height="66" rx="12" fill="#17181a" stroke="#e0503a" stroke-width="2" transform="rotate(-9 321 197)"/>
+<circle cx="234" cy="196.5" r="1.5" fill="#d9dade"/><circle cx="240" cy="196.5" r="1.5" fill="#d9dade"/><circle cx="246" cy="196.5" r="1.5" fill="#d9dade"/>
+</g>
+<g fill="none" stroke="#1a8fc4" stroke-width="5" stroke-linecap="round"><path d="M528 178a48 48 0 0 1 0 52"/><path d="M548 162a78 78 0 0 1 0 84" opacity=".7"/><path d="M568 146a108 108 0 0 1 0 116" opacity=".4"/></g>
+<path d="M790 204H812C842 204 836 316 866 316H890" fill="none" stroke="#3a3b41" stroke-width="8" stroke-linecap="round"/>
+<rect x="668" y="190" width="30" height="28" rx="2" fill="#b9bbc2"/>
+<rect x="612" y="172" width="64" height="64" rx="16" fill="url(#plastic)"/>
+<circle cx="644" cy="204" r="13" fill="none" stroke="#4a4b52" stroke-width="3"/>
+<rect x="692" y="172" width="92" height="64" rx="6" fill="#1f3b57"/>
+<rect x="692" y="184" width="26" height="40" rx="2" fill="#b9bbc2"/>
+<rect x="728" y="192" width="24" height="24" rx="3" fill="#111214"/>
+<circle cx="768" cy="186" r="5" fill="#1a8fc4"/>
+<rect x="776" y="193" width="18" height="22" rx="4" fill="#b9bbc2"/>
+<rect x="894" y="66" width="250" height="196" rx="16" fill="#1c1d20"/>
+<rect x="906" y="78" width="226" height="172" rx="6" fill="#f6f6f7"/>
+<g transform="translate(888.5 93) scale(.52)"><g transform="translate(58 0)">
+<rect x="184" y="44" width="16" height="204" rx="5" fill="#1a8fc4"/>
+<path fill="#1c1d20" d="M108 64C108 34 124 14 150 14H180C188 14 192 18 192 28V64Z"/>
+<path fill="url(#plastic)" d="M148 26H182A10 10 0 0 1 192 36V254A10 10 0 0 1 182 264H148A40 40 0 0 1 108 224V66A40 40 0 0 1 148 26Z"/>
+<circle cx="148" cy="90" r="23" fill="#17181a" stroke="#1a8fc4" stroke-width="4"/>
+<circle cx="148" cy="90" r="14" fill="#2b2c31"/>
+<circle cx="148" cy="136" r="9" fill="#4a4b52"/><circle cx="148" cy="176" r="9" fill="#4a4b52"/><circle cx="128" cy="156" r="9" fill="#4a4b52"/><circle cx="168" cy="156" r="9" fill="#4a4b52"/><circle cx="164" cy="212" r="9" fill="#4a4b52"/>
+</g></g>
+<g transform="translate(888.5 93) scale(.52)"><g transform="translate(14 0)">
+<rect x="280" y="44" width="16" height="204" rx="5" fill="#e0503a"/>
+<path fill="#1c1d20" d="M372 64C372 34 356 14 330 14H300C292 14 288 18 288 28V64Z"/>
+<path fill="url(#plastic)" d="M332 26H298A10 10 0 0 0 288 36V254A10 10 0 0 0 298 264H332A40 40 0 0 0 372 224V66A40 40 0 0 0 332 26Z"/>
+<circle cx="332" cy="156" r="23" fill="#17181a" stroke="#e0503a" stroke-width="4"/>
+<circle cx="332" cy="156" r="14" fill="#2b2c31"/>
+<circle cx="332" cy="70" r="9" fill="#4a4b52"/><circle cx="312" cy="90" r="9" fill="#4a4b52"/><circle cx="352" cy="90" r="9" fill="#4a4b52"/><circle cx="332" cy="110" r="9" fill="#4a4b52"/><circle cx="316" cy="212" r="9" fill="#4a4b52"/>
+</g></g>
+<path d="M884 262H1154A14 14 0 0 1 1168 276V326A14 14 0 0 1 1154 340H884A14 14 0 0 1 870 326V276A14 14 0 0 1 884 262Z" fill="#2c2d32"/>
+<circle cx="1144" cy="316" r="4" fill="#1a8fc4"/>
+<text x="284" y="388" font-size="17" text-anchor="middle" fill="#44454b">Steam Controller</text>
+<text x="644" y="388" font-size="17" text-anchor="middle" fill="#44454b">Puck</text>
+<text x="744" y="388" font-size="17" text-anchor="middle" fill="#44454b">RP2350-USB-A</text>
+<text x="1019" y="388" font-size="17" text-anchor="middle" fill="#44454b">Switch 2</text>
+</svg>
