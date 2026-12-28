@@ -1,1 +1,1 @@
-71c6183a7fdb6edfe2302ca61eeb010f65870289dc54bb737d8ed6e8f01d6ff1 *steam-controller-switch2-beta2.uf2
+65470ae6b00e4796c2530819ea5f7e5714e8a17e740bde7585cba6b0e2f88028 *steam-controller-switch2-beta3.uf2

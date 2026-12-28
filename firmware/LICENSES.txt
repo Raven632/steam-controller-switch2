@@ -1,4 +1,4 @@
-Software inside steam-controller-switch2-beta2.uf2 and its licences
+Software inside steam-controller-switch2-beta3.uf2 and its licences
 
 Joypad OS, https://github.com/joypad-ai/joypad-os, with changes: Apache License 2.0, see ../LICENSE
 

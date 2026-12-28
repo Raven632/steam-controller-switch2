@@ -10,8 +10,8 @@ or a **Switch Pro Controller**. Two buttons change between them. Everything else
 [a page in the browser](https://raven632.github.io/steam-controller-switch2/).
 
 **This is a beta by hobbyists.** Buttons, sticks, gyro, vibration and the mouse have been played on a real
-Switch 2. As a Pro Controller this file works well there. The pair of Joy-Con 2 can drop out during a
-game, see below. The project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
+Switch 2. The Pro Controller works well there. The pair of Joy-Con 2 has lasted one long game so far, see
+below. The project has nothing to do with Valve, Nintendo or the makers of Joypad OS.
 
 ## What you need
 
@@ -21,7 +21,7 @@ game, see below. The project has nothing to do with Valve, Nintendo or the maker
 
 ## Install
 
-1. Download [the firmware](https://github.com/Raven632/steam-controller-switch2/raw/main/firmware/steam-controller-switch2-beta2.uf2).
+1. Download [the firmware](https://github.com/Raven632/steam-controller-switch2/raw/main/firmware/steam-controller-switch2-beta3.uf2).
 2. Connect the board to a PC. Hold BOOT, press RESET, let go of BOOT. A drive appears.
 3. Copy the file to that drive. The board restarts by itself.
 
@@ -41,7 +41,9 @@ Hold both buttons for a whole second:
 | L4, then "..." | changes between Joy-Con 2 and Pro Controller |
 | Steam and Y | switches the controller off. The Steam button switches it on again |
 
-Beta 1 had more of these. They were easy to press by accident, so those switches have moved to the settings page.
+Coming from beta 2? Install beta 3 the same way, your settings stay. In beta 2 the pair of Joy-Con 2 could drop
+out during a game. Beta 1 had more button combinations. They were easy to press by accident, so those switches
+have moved to the settings page.
 
 ## Settings
 
@@ -64,10 +66,12 @@ It also shows live what you press, how you hold the controller and what the cons
 
 ## What does not work
 
-- The pair of Joy-Con 2 stopped in the middle of a game on a Switch 2, and once after the console's own Joy-Con
-  had been attached. Pull the board out and plug it in again, or use the Pro Controller mode. We are looking
-  for the cause.
-- Waking the console: not as a Pro Controller, and not known yet as a pair.
+- Waking the console. While it sleeps, the dock gives the board power but does not listen to it.
+- With beta 2 the pair of Joy-Con 2 stopped in the middle of a game, and once after the console's own Joy-Con
+  had been attached. Commands of the console could get lost, which beta 3 corrects, and one session of over 40
+  minutes went without a drop-out. That is no proof yet. If it happens to you, press any button and wait five
+  seconds: the pair should come back, which we could try at a PC only. If it does not, pull the board out and
+  plug it in again. Please tell us in an issue.
 - Changing modes, switching the controller off, the settings and the gyro reset have only been tried at a
   PC so far.
 
